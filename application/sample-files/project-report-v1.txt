@@ -1,0 +1,12 @@
+UniLegacyLedger — Sample Academic Project Report
+Project ID: PROJ-2026-001
+Title: Cross-University Academic Provenance via Hyperledger Fabric
+Author: Louey Dridi (student1, UniversityA)
+Supervisor: Prof. Mariem Thaalbi (sup1)
+Academic Year: 2026-2027
+
+Abstract:
+This sample artifact represents the off-chain academic project deliverable stored in the
+institutional repository. Its SHA-256 digest is recorded on the UniLegacyLedger Fabric
+channel so any authorized verifier can confirm file integrity without placing full
+documents on-chain.

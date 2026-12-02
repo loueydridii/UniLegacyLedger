@@ -1,0 +1,17 @@
+{
+  "name": "unilegacyledger-application",
+  "version": "1.0.0",
+  "description": "Node.js Fabric Gateway client and Express REST API for UniLegacyLedger",
+  "type": "module",
+  "main": "api/server.js",
+  "scripts": {
+    "start": "node api/server.js",
+    "test": "node --test api/app.test.mjs storage/offchain.test.mjs"
+  },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.12.5",
+    "@hyperledger/fabric-gateway": "^1.7.1",
+    "express": "^4.21.2",
+    "multer": "^2.5.0"
+  }
+}
