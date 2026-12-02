@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createApp } from '../application/api/app.js';
 import { PROJECT_ROOT } from '../application/gateway/config.js';
+import { subscribeChaincodeEvents } from '../application/gateway/connection.js';
 import { computeSha256Buffer } from '../application/storage/offchain.js';
 
 const runSuffix = Date.now();
@@ -45,6 +46,16 @@ async function run() {
   });
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}`;
+
+  const capturedEvents = [];
+  const closeEventStream = await subscribeChaincodeEvents({
+    actorId: 'researcher1',
+    onEvent: (evt) => {
+      if (evt.payload?.projectId === projectId) {
+        capturedEvents.push(evt);
+      }
+    },
+  });
 
   try {
     const sampleBuffer = await fs.readFile(sampleFilePath);
@@ -222,11 +233,35 @@ async function run() {
     assert.equal(historyRes.status, 200);
     assert.equal(historyRes.data.history.length, 2);
 
+    // Chaincode event check: wait briefly for async peer block event delivery
+    for (let i = 0; i < 20 && capturedEvents.length < 2; i += 1) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    assert.equal(
+      capturedEvents.length,
+      2,
+      `Expected 2 chaincode events for ${projectId}, got ${capturedEvents.length}`
+    );
+    assert.equal(capturedEvents[0].eventName, 'ProjectRegistered');
+    assert.equal(capturedEvents[1].eventName, 'ProjectReviewed');
+
     console.log('\n=== SUMMARY ===');
     const passedCount = results.filter((r) => r.passed).length;
     console.log(`Passed: ${passedCount}/${results.length}`);
-    console.log(JSON.stringify({ projectId, results, history: historyRes.data.history }, null, 2));
+    console.log(
+      JSON.stringify(
+        {
+          projectId,
+          results,
+          events: capturedEvents,
+          history: historyRes.data.history,
+        },
+        null,
+        2
+      )
+    );
   } finally {
+    closeEventStream();
     server.close();
   }
 }

@@ -12,8 +12,8 @@ This document captures verified execution evidence from deploying and running th
 | Certificate Authority | Hyperledger Fabric CA `v1.5.17` (`ca_org1`, `ca_org2`, `ca_orderer`) |
 | Organizations | `Org1MSP` (University A, `peer0.org1.example.com:7051`), `Org2MSP` (University B, `peer0.org2.example.com:9051`) |
 | Channel | `unilegacychannel` |
-| Chaincode | `unilegacyledger` v1.0, sequence `1` (`Org1MSP` & `Org2MSP` lifecycle approved) |
-| Package ID | `unilegacyledger_1.0:dde40f4fee505b1193fafd4a3eba35bece921206ac20ab16363a9d4948e1268d` |
+| Chaincode | `unilegacyledger` v1.1, sequence `2` (`Org1MSP` & `Org2MSP` lifecycle approved) |
+| Package ID (v1.1) | `unilegacyledger_1.1:23ba05f101efcbfff324db09b7911d21060e76bfd2fe697cb072644c31a48c92` |
 | Chaincode Runtime | Go `1.27.4` (`fabric-contract-api-go/v2 v2.2.0`) |
 | Client Application | Node.js `v25.9.0`, `@hyperledger/fabric-gateway ^1.7.1`, Express `^4.21.2` |
 | Enrolled Test Identities | `student1` (`Org1MSP`, `role=student`), `sup1` (`Org1MSP`, `role=supervisor`), `sup2` (`Org2MSP`, `role=supervisor`), `researcher1` (`Org1MSP`, `role=researcher`) |
@@ -22,20 +22,24 @@ This document captures verified execution evidence from deploying and running th
 
 ## 2. Automated Unit Test Results
 
-### 2.1 Go Chaincode Unit Tests (`go test -mod=vendor -v ./...`)
+### 2.1 Go Chaincode Unit Tests (`go test -v -cover ./...`)
 ```text
 === RUN   TestProjectLifecycleScenarios
 --- PASS: TestProjectLifecycleScenarios (0.00s)
+=== RUN   TestAccessControlEdgeCases
+--- PASS: TestAccessControlEdgeCases (0.00s)
 PASS
-ok  	unilegacyledger	0.305s
+coverage: 73.4% of statements
+ok  	unilegacyledger	0.294s	coverage: 73.4% of statements
 ```
 
 ### 2.2 Node.js Application Unit Tests (`npm --prefix application test`)
 ```text
-✔ GET /health returns service status (42.08ms)
-✔ off-chain storage computes and verifies SHA-256 hashes (T8) (7.1302ms)
-ℹ tests 2
-ℹ pass 2
+✔ GET /health returns service status and security headers
+✔ off-chain storage computes and verifies SHA-256 hashes (T8)
+✔ off-chain storage blocks path traversal outside allowed directories
+ℹ tests 3
+ℹ pass 3
 ℹ fail 0
 ```
 
@@ -83,10 +87,14 @@ Tested Project ID: `PROJ-2026-1796246734820`
 | **T7** | Retrieve existing project metadata | `researcher1` (`Org1MSP`) | `200` | Returned full 10-field `Project` JSON matching world state | Query evaluated on `peer0.org1` | `19.19` | **PASS** |
 | **T8** | Verify stored SHA-256 hash against files | `researcher1` (`Org1MSP`) | `200` | Original file: `matches = true`; 1-line tampered file: `matches = false` | On-chain: `a0520ccdfd4990e22ec5735597322bf3134bc0f4181e3437e397881ab4a5fd07`; Tampered: `0e830d38abe6090f454a4123a9037b72a445625a20bcb9fa9b9d54d9df7f9d30` | — | **PASS** |
 
-### Immutable Audit Trail (`GetProjectHistory`)
+### Immutable Audit Trail (`GetProjectHistory`) & Chaincode Events (`SetEvent`)
 Querying `GET /projects/PROJ-2026-1796246734820/history` returned **2 committed state transitions**:
 1. `txId: 93fa8789bf2e28c3dcb949e86a8107c14169abb260e7cef96410842c309faac1` (`2026-12-02T21:25:34Z`) → `approvalStatus: "Pending"`, `approvalTimestamp: ""`
 2. `txId: 0a972faa241d3f88404f3b3933b7b65b16d584413a354a242f0a683fe2a722b5` (`2026-12-02T21:25:37Z`) → `approvalStatus: "Approved"`, `approvalTimestamp: "2026-12-02T21:25:37Z"`
+
+In chaincode v1.1 (verified in `node tests/scenario_tests.mjs`), each committed write also emits a Hyperledger Fabric chaincode event streamed via `@hyperledger/fabric-gateway` `getChaincodeEvents` (`GET /events` SSE):
+- `ProjectRegistered` (block `27`, `txId: c6c1f56e8cba239ecd443521a257cc7d22aef926455b9e15afe8b20bdb7bcae3`)
+- `ProjectReviewed` (block `28`, `txId: ae76933c4a1d5e2d8836f27e3b466b918b1711d1ee0baf41b5fe4953a78ebdb8`)
 
 ---
 

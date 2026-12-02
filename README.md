@@ -27,7 +27,8 @@ UniLegacyLedger/
 │   ├── package.json
 │   ├── gateway/                       # @hyperledger/fabric-gateway connection & identities
 │   ├── storage/                       # Off-chain file storage & SHA-256 hash verification
-│   ├── api/                           # Express REST API (/projects, /projects/:id/approve, /verify)
+│   ├── api/                           # Express REST API + SSE chaincode event stream
+│   ├── public/                        # Interactive Web Portal UI (http://localhost:3000/)
 │   └── sample-files/                  # Sample off-chain project artifact for T8
 ├── scripts/
 │   ├── setup-network.sh               # Starts Fabric test-network (-ca) & enrolls test actors

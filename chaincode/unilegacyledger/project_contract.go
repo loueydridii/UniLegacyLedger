@@ -14,6 +14,9 @@ const (
 	StatusPending  = "Pending"
 	StatusApproved = "Approved"
 	StatusRejected = "Rejected"
+
+	EventProjectRegistered = "ProjectRegistered"
+	EventProjectReviewed   = "ProjectReviewed"
 )
 
 // ProjectContract implements the Project Management scenario (Registration & Approval).
@@ -102,6 +105,10 @@ func (c *ProjectContract) RegisterProject(
 		return nil, fmt.Errorf("failed to write project to world state: %w", err)
 	}
 
+	if err := emitJSONEvent(ctx, EventProjectRegistered, project); err != nil {
+		return nil, err
+	}
+
 	return project, nil
 }
 
@@ -151,6 +158,10 @@ func (c *ProjectContract) ApproveProject(
 
 	if err := ctx.GetStub().PutState(projectID, data); err != nil {
 		return nil, fmt.Errorf("failed to update project in world state: %w", err)
+	}
+
+	if err := emitJSONEvent(ctx, EventProjectReviewed, project); err != nil {
+		return nil, err
 	}
 
 	return project, nil
@@ -281,4 +292,15 @@ func getTxTimestampISO(ctx contractapi.TransactionContextInterface) (string, err
 		return "", fmt.Errorf("transaction timestamp is nil")
 	}
 	return time.Unix(ts.Seconds, int64(ts.Nanos)).UTC().Format(time.RFC3339), nil
+}
+
+func emitJSONEvent(ctx contractapi.TransactionContextInterface, eventName string, payload any) error {
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("failed to marshal event '%s': %w", eventName, err)
+	}
+	if err := ctx.GetStub().SetEvent(eventName, raw); err != nil {
+		return fmt.Errorf("failed to emit event '%s': %w", eventName, err)
+	}
+	return nil
 }
