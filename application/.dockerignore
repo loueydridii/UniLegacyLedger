@@ -1,0 +1,6 @@
+node_modules
+offchain-repo
+.env
+.env.*
+*.test.mjs
+npm-debug.log*
