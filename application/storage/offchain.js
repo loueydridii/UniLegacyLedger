@@ -20,27 +20,36 @@ export function sanitizeSegment(value, label = 'identifier') {
 }
 
 export function resolveSafeLocalFilePath(inputPath) {
-  const resolved = path.isAbsolute(inputPath)
-    ? path.resolve(inputPath)
-    : path.resolve(PROJECT_ROOT, inputPath);
-
   const allowedRoots = [SAMPLE_FILES_DIR, OFFCHAIN_REPO_DIR];
   if (process.env.ALLOWED_FILE_BASE_DIR) {
     allowedRoots.push(path.resolve(process.env.ALLOWED_FILE_BASE_DIR));
   }
 
-  const isAllowed = allowedRoots.some((root) => {
-    const normalizedRoot = path.resolve(root);
-    const relative = path.relative(normalizedRoot, resolved);
-    return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
-  });
+  const candidates = [];
+  if (path.isAbsolute(inputPath)) {
+    candidates.push(path.resolve(inputPath));
+  } else {
+    candidates.push(path.resolve(PROJECT_ROOT, inputPath));
+    candidates.push(path.resolve(APP_ROOT, inputPath));
+    if (inputPath.startsWith('application/') || inputPath.startsWith('application\\')) {
+      candidates.push(path.resolve(APP_ROOT, inputPath.slice('application/'.length)));
+    }
+  }
 
-  if (!isAllowed) {
+  const match = candidates.find((candidate) =>
+    allowedRoots.some((root) => {
+      const normalizedRoot = path.resolve(root);
+      const relative = path.relative(normalizedRoot, candidate);
+      return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
+    })
+  );
+
+  if (!match) {
     throw new Error(
       'Access denied: filePath must reside within application/sample-files or offchain-repo'
     );
   }
-  return resolved;
+  return match;
 }
 
 export function computeSha256Buffer(buffer) {

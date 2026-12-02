@@ -130,3 +130,80 @@ export function extractFabricErrorMessage(err) {
   }
   return err.message || String(err);
 }
+
+export async function subscribeChaincodeEvents({
+  actorId = 'researcher1',
+  startBlock,
+  onEvent,
+  onError,
+}) {
+  const actor = ACTORS[actorId];
+  if (!actor) {
+    throw new Error(
+      `Unknown actor '${actorId}'. Valid actors: ${Object.keys(ACTORS).join(', ')}`
+    );
+  }
+
+  const creds = await loadActorCredentials(actor);
+  const tlsCredentials = grpc.credentials.createSsl(creds.tlsRootCert);
+  const client = new grpc.Client(actor.peerEndpoint, tlsCredentials, {
+    'grpc.ssl_target_name_override': actor.peerHostAlias,
+  });
+
+  const gateway = connect({
+    client,
+    identity: creds.identity,
+    signer: creds.signer,
+    hash: hash.sha256,
+  });
+
+  const network = gateway.getNetwork(CHANNEL_NAME);
+  const options =
+    startBlock !== undefined && startBlock !== ''
+      ? { startBlock: BigInt(startBlock) }
+      : undefined;
+  const events = await network.getChaincodeEvents(CHAINCODE_NAME, options);
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    try {
+      events.close();
+    } catch {
+      // ignore close errors
+    }
+    gateway.close();
+    client.close();
+  };
+
+  (async () => {
+    try {
+      for await (const event of events) {
+        if (closed) break;
+        const raw = utf8Decoder.decode(event.payload);
+        let payload = raw;
+        try {
+          payload = raw ? JSON.parse(raw) : null;
+        } catch {
+          // leave raw string if payload is not JSON
+        }
+        onEvent?.({
+          eventName: event.eventName,
+          chaincodeName: event.chaincodeName,
+          txId: event.transactionId,
+          blockNumber: event.blockNumber.toString(),
+          payload,
+        });
+      }
+    } catch (err) {
+      if (!closed) {
+        onError?.(err);
+      }
+    } finally {
+      close();
+    }
+  })();
+
+  return close;
+}

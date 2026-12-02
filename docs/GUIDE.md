@@ -154,7 +154,7 @@ This brings up `ca_org1`, `ca_org2`, `ca_orderer`, `peer0.org1`, `peer0.org2`, a
 ```bash
 cd application
 npm start
-# Listening on http://localhost:3000
+# Web Portal & API listening on http://localhost:3000
 ```
 
 ### Option B: Run in Docker (`docker-compose.yml`)
@@ -163,7 +163,7 @@ Once `setup-network.sh` has started the `fabric_test` Docker network:
 docker compose up --build -d
 docker compose logs -f unilegacyledger-api
 ```
-Verify health:
+Open the interactive Web Portal at **http://localhost:3000/** or verify health:
 ```bash
 curl http://localhost:3000/health
 # {"status":"ok","service":"unilegacyledger-api"}

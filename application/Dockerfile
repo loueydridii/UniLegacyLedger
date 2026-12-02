@@ -9,6 +9,7 @@ COPY api ./api
 COPY gateway ./gateway
 COPY storage ./storage
 COPY sample-files ./sample-files
+COPY public ./public
 
 RUN mkdir -p /app/offchain-repo && chown -R node:node /app
 
