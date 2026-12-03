@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -37,10 +36,10 @@ type Project struct {
 	RegisteredAt      string   `json:"registeredAt"`
 	ApprovalTimestamp string   `json:"approvalTimestamp"`
 	Version           int      `json:"version"`
-	OriginMSP         string   `json:"originMsp,omitempty"`
-	LinkedProjectIDs  []string `json:"linkedProjectIds,omitempty"`
-	RetractedAt       string   `json:"retractedAt,omitempty"`
-	RetractionReason  string   `json:"retractionReason,omitempty"`
+	OriginMSP         string   `json:"originMsp,omitempty" metadata:",optional"`
+	LinkedProjectIDs  []string `json:"linkedProjectIds,omitempty" metadata:",optional"`
+	RetractedAt       string   `json:"retractedAt,omitempty" metadata:",optional"`
+	RetractionReason  string   `json:"retractionReason,omitempty" metadata:",optional"`
 }
 
 // ProjectHistoryEntry represents a single historical ledger commit for a project key.
@@ -48,7 +47,7 @@ type ProjectHistoryEntry struct {
 	TxID      string   `json:"txId"`
 	Timestamp string   `json:"timestamp"`
 	IsDelete  bool     `json:"isDelete"`
-	Project   *Project `json:"project,omitempty"`
+	Project   *Project `json:"project,omitempty" metadata:",optional"`
 }
 
 // RegisterProject registers a new academic project on the ledger with Pending status.
@@ -268,50 +267,4 @@ func (c *ProjectContract) GetAllProjects(ctx contractapi.TransactionContextInter
 		}
 	}
 	return projects, nil
-}
-
-func validateProjectInputs(projectID, studentID, title, projectHash, projectURL, supervisorID, universityID string) error {
-	required := []struct{ field, value string }{
-		{"projectId", projectID},
-		{"studentId", studentID},
-		{"title", title},
-		{"projectHash", projectHash},
-		{"projectUrl", projectURL},
-		{"supervisorId", supervisorID},
-		{"universityId", universityID},
-	}
-	for _, input := range required {
-		if strings.TrimSpace(input.value) == "" {
-			return fmt.Errorf("missing required field '%s'", input.field)
-		}
-	}
-	if len(projectHash) != 64 {
-		return fmt.Errorf("invalid projectHash length (%d): expected 64-character SHA-256 hex digest", len(projectHash))
-	}
-	if _, err := hex.DecodeString(projectHash); err != nil {
-		return fmt.Errorf("invalid projectHash: must be valid hexadecimal SHA-256 digest")
-	}
-	return nil
-}
-
-func getTxTimestampISO(ctx contractapi.TransactionContextInterface) (string, error) {
-	ts, err := ctx.GetStub().GetTxTimestamp()
-	if err != nil {
-		return "", fmt.Errorf("failed to get transaction timestamp: %w", err)
-	}
-	if ts == nil {
-		return "", fmt.Errorf("transaction timestamp is nil")
-	}
-	return time.Unix(ts.Seconds, int64(ts.Nanos)).UTC().Format(time.RFC3339), nil
-}
-
-func emitJSONEvent(ctx contractapi.TransactionContextInterface, eventName string, payload any) error {
-	raw, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("failed to marshal event '%s': %w", eventName, err)
-	}
-	if err := ctx.GetStub().SetEvent(eventName, raw); err != nil {
-		return fmt.Errorf("failed to emit event '%s': %w", eventName, err)
-	}
-	return nil
 }

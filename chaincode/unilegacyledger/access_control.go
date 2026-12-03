@@ -76,3 +76,13 @@ func requireProjectOrigin(caller *CallerIdentity, project *Project) error {
 	}
 	return nil
 }
+
+// university requires a university representative belonging to the current consortium.
+func university(ctx txContext) (*CallerIdentity, error) {
+	a, e := RequireRole(ctx, "university")
+	if e != nil {
+		return nil, e
+	}
+	_, e = member(ctx, a.MSPID)
+	return a, e
+}

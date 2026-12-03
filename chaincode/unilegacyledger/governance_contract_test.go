@@ -1,8 +1,9 @@
 package main
 
 import (
-	"github.com/hyperledger/fabric-contract-api-go/v2/contractapi"
 	"testing"
+
+	"github.com/hyperledger/fabric-contract-api-go/v2/contractapi"
 )
 
 func TestMembershipDecision(t *testing.T) {

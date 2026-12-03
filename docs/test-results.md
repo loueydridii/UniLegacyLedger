@@ -2,6 +2,10 @@
 
 This document captures verified execution evidence from deploying and running the **Academic Project Registration & Supervisor Approval** scenario (`concept.md` §8) on **Hyperledger Fabric**. Use the sections below directly for **Report §8.3 (Testing and Results)** and **Part III Chapter 9 (Evaluation)**.
 
+Sections 1–5 preserve the earlier scenario report. Section 6 records the current
+refactor and extended-workflow verification; the earlier single-scenario limitation
+in §5.3 no longer describes the current implementation.
+
 ---
 
 ## 1. Test Environment
@@ -126,3 +130,56 @@ Benchmark executed via `node tests/kpi_benchmark.mjs` (`5` full register → app
 2. **Development Test-Network Topology**: The benchmark ran on a single-host Docker Compose `test-network` (1 peer per org, 1 Raft orderer with default 2s `BatchTimeout`), so measurements reflect local consortium logic rather than WAN multi-node throughput.
 3. **Local Off-Chain Repository**: Sample files are stored in a local directory (`application/offchain-repo/`) rather than distributed university S3/IPFS/institutional servers; availability of off-chain documents depends on institutional backup policies (`concept.md` §7).
 4. **Certificate Attribute Dependency**: Access control relies on Fabric CA ECerts carrying `role` and `userId` attributes; real university deployments must integrate institutional identity providers (LDAP/SAML/OIDC) with each university's Fabric CA.
+
+## 6. Chaincode organization and extended workflows — 2026-12-03
+
+The chaincode now groups projects, contributions, credentials and governance in
+domain-named files within the existing Go package. Storage, validation and authority
+helpers are shared. All 60 original production declarations were compared against
+the pre-refactor revision: transaction bodies, signatures and JSON encoding are
+unchanged. The sole functional correction is optional return-schema metadata.
+All 34 original test declarations were preserved.
+
+### Serialization regression reproduced and corrected
+
+The first live T1 attempt failed with HTTP 400: Fabric treated omitted
+`linkedProjectIds`, `retractedAt`, and `retractionReason` fields as required.
+`TestProjectFabricSerialization` reproduced the error with Fabric's actual schema
+compiler and JSON serializer in four cases: new project, legacy project, project
+list, and history. The legacy and deletion-history cases additionally exposed
+omitted `originMsp` and `project` fields. Adding `metadata:",optional"` to the five
+existing `omitempty` fields made all four cases pass without changing stored JSON.
+
+### Verification results
+
+| Check | Result |
+|---|---|
+| Original Go suite before edits | Passed |
+| Added contribution/credential tests before file split | Passed |
+| `go test -race -count=1 -cover ./...` | Passed; 10 top-level tests, 78.8% statement coverage |
+| `go vet ./...` and `go build` | Passed |
+| Application `bun run test` | 4/4 passed |
+| Independent source review | Passed; authorization coverage additions rechecked |
+| Local deployment | v1.1, sequence 2; approved and committed by Org1MSP and Org2MSP |
+| `bun tests/scenario_tests.mjs` | 8/8 passed, plus two history transitions and both chaincode events |
+| `bun tests/consortium_scenarios.ts` | All five extended workflow groups passed |
+| Formatting and patch whitespace | `gofmt -l` and `git diff --check` clean |
+
+The deployed package ID is
+`unilegacyledger_1.1:fce8b7c4156a6ee53e1af37a7af1ca22aefe7ee8452ff7ae23702dcc95f302d0`.
+The extended suite run `1796306430335-a3b8b694` verified:
+
+- An approved v1 remains queryable and hash-verifiable after v2 returns to Pending.
+
+- Only the assigned supervisor and responsible university review and endorse the contribution.
+
+- The credential retains its issuer, contribution and project version; foreign revocation fails and issuer revocation persists.
+
+- A two-university policy requires both votes and rejects a duplicate vote.
+
+- Retraction retains the project and its four committed history entries.
+
+These checks ran against the local Docker development network. They do not establish
+production readiness, UI appearance, or distributed-network performance. Test records
+remain in the development ledger; the extended suite retracts its project and revokes
+its credential. No new benchmark measurements were taken.

@@ -4,7 +4,12 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"github.com/hyperledger/fabric-contract-api-go/v2/contractapi"
 )
+
+// GovernanceContract manages consortium membership, proposals, and university votes.
+type GovernanceContract struct{ contractapi.Contract }
 
 type Membership struct {
 	Epoch   int      `json:"epoch"`
