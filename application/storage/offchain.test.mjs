@@ -17,7 +17,14 @@ test('off-chain storage computes and verifies SHA-256 hashes (T8)', async () => 
 
   const stored = await storeOffchainFile(testProjectId, 'report.txt', original);
   assert.equal(stored.sha256, expectedHash);
-  assert.equal(stored.projectUrl, `offchain://${testProjectId}/report.txt`);
+  assert.equal(stored.projectUrl, `offchain://${testProjectId}/${expectedHash}/report.txt`);
+
+  const revised = Buffer.from('A revised report', 'utf8');
+  const revision = await storeOffchainFile(testProjectId, 'report.txt', revised);
+  assert.notEqual(revision.projectUrl, stored.projectUrl);
+  assert.deepEqual(await fs.readFile(stored.filePath), original);
+  assert.deepEqual(await fs.readFile(revision.filePath), revised);
+  assert.equal((await storeOffchainFile(testProjectId, 'report.txt', original)).projectUrl, stored.projectUrl);
 
   const matchResult = await verifyOffchainBuffer(original, expectedHash);
   assert.equal(matchResult.matches, true);

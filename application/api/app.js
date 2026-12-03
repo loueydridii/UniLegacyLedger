@@ -42,7 +42,9 @@ function mapFabricErrorToStatus(message) {
   return 500;
 }
 
-export function createApp() {
+export function createApp(gateway = {}) {
+  const submit = gateway.submitTransactionWithMeta || submitTransactionWithMeta;
+  const evaluate = gateway.evaluateTransactionWithMeta || evaluateTransactionWithMeta;
   const app = express();
   app.disable('x-powered-by');
   app.use((_req, res, next) => {
@@ -127,9 +129,10 @@ export function createApp() {
 
       let projectHash = req.body.projectHash;
       let projectUrl = req.body.projectUrl;
+      let stored;
 
       if (req.file) {
-        const stored = await storeOffchainFile(
+        stored = await storeOffchainFile(
           projectId || 'unassigned',
           req.file.originalname,
           req.file.buffer
@@ -139,7 +142,7 @@ export function createApp() {
       } else if (req.body.filePath) {
         const safePath = resolveSafeLocalFilePath(req.body.filePath);
         const buf = await fs.readFile(safePath);
-        const stored = await storeOffchainFile(
+        stored = await storeOffchainFile(
           projectId || 'unassigned',
           safePath,
           buf
@@ -148,7 +151,7 @@ export function createApp() {
         projectUrl = projectUrl || stored.projectUrl;
       } else if (req.body.fileContent !== undefined) {
         const buf = Buffer.from(String(req.body.fileContent), 'utf8');
-        const stored = await storeOffchainFile(
+        stored = await storeOffchainFile(
           projectId || 'unassigned',
           req.body.fileName || 'submission.txt',
           buf
@@ -157,7 +160,14 @@ export function createApp() {
         projectUrl = projectUrl || stored.projectUrl;
       }
 
-      const tx = await submitTransactionWithMeta(
+      if (stored && req.body.projectHash && String(req.body.projectHash).toLowerCase() !== stored.sha256) {
+        return res.status(400).json({ error: 'projectHash does not match supplied file' });
+      }
+      if (stored && req.body.projectUrl && req.body.projectUrl !== stored.projectUrl) {
+        return res.status(400).json({ error: 'projectUrl does not match stored file' });
+      }
+
+      const tx = await submit(
         actorId,
         'RegisterProject',
         projectId ?? '',
@@ -185,7 +195,7 @@ export function createApp() {
     try {
       const actorId = req.headers['x-actor-id'] || req.body.actorId || 'sup1';
       const decision = req.body.decision || 'Approved';
-      const tx = await submitTransactionWithMeta(
+      const tx = await submit(
         actorId,
         'ApproveProject',
         req.params.id,
@@ -207,7 +217,7 @@ export function createApp() {
   app.get('/projects', async (req, res) => {
     try {
       const actorId = req.headers['x-actor-id'] || req.query.actorId || 'researcher1';
-      const query = await evaluateTransactionWithMeta(actorId, 'GetAllProjects');
+      const query = await evaluate(actorId, 'GetAllProjects');
       res.json({
         projects: query.result,
         durationMs: query.durationMs,
@@ -221,7 +231,7 @@ export function createApp() {
   app.get('/projects/:id', async (req, res) => {
     try {
       const actorId = req.headers['x-actor-id'] || req.query.actorId || 'researcher1';
-      const query = await evaluateTransactionWithMeta(
+      const query = await evaluate(
         actorId,
         'GetProject',
         req.params.id
@@ -239,7 +249,7 @@ export function createApp() {
   app.get('/projects/:id/history', async (req, res) => {
     try {
       const actorId = req.headers['x-actor-id'] || req.query.actorId || 'researcher1';
-      const query = await evaluateTransactionWithMeta(
+      const query = await evaluate(
         actorId,
         'GetProjectHistory',
         req.params.id
@@ -255,13 +265,13 @@ export function createApp() {
     }
   });
 
-  app.post('/projects/:id/verify', upload.single('file'), async (req, res) => {
+  app.post(['/projects/:id/verify', '/projects/:id/versions/:version/verify'], upload.single('file'), async (req, res) => {
     try {
       const actorId = req.headers['x-actor-id'] || req.body.actorId || 'researcher1';
-      const query = await evaluateTransactionWithMeta(
+      const query = await evaluate(
         actorId,
-        'GetProject',
-        req.params.id
+        req.params.version ? 'GetProjectVersion' : 'GetProject',
+        ...[req.params.id, ...(req.params.version ? [req.params.version] : [])]
       );
       const project = query.result;
 
@@ -286,6 +296,7 @@ export function createApp() {
 
       res.json({
         projectId: project.projectId,
+        version: project.version,
         approvalStatus: project.approvalStatus,
         matches: verification.matches,
         computedHash: verification.computedHash,
@@ -297,6 +308,72 @@ export function createApp() {
       res.status(mapFabricErrorToStatus(message)).json({ error: message });
     }
   });
+
+  const transactionRoute = (method, route, transaction, fields, resultKey, actor, query = false) => {
+    app[method](route, async (req, res) => {
+      try {
+        const actorId = req.headers['x-actor-id'] || req.body?.actorId || req.query.actorId || actor;
+        const args = fields.map((field) => {
+          const value = req.params[field] ?? req.body?.[field];
+          return Array.isArray(value) ? JSON.stringify(value) : value ?? '';
+        });
+        const tx = await (query ? evaluate : submit)(actorId, transaction, ...args);
+        res.json({ [resultKey]: tx.result, ...(!query && { txId: tx.txId, blockNumber: tx.blockNumber }), durationMs: tx.durationMs });
+      } catch (err) {
+        const message = extractFabricErrorMessage(err);
+        res.status(mapFabricErrorToStatus(message)).json({ error: message });
+      }
+    });
+  };
+
+  app.post('/projects/:id/revisions', upload.single('file'), async (req, res) => {
+    try {
+      const actorId = req.headers['x-actor-id'] || req.body.actorId || 'student1';
+      let buffer;
+      let name;
+      if (req.file) {
+        buffer = req.file.buffer;
+        name = req.file.originalname;
+      } else if (req.body.filePath) {
+        name = resolveSafeLocalFilePath(req.body.filePath);
+        buffer = await fs.readFile(name);
+      } else if (req.body.fileContent !== undefined) {
+        buffer = Buffer.from(String(req.body.fileContent), 'utf8');
+        name = req.body.fileName || 'submission.txt';
+      }
+      let projectHash = req.body.projectHash || '';
+      let projectUrl = req.body.projectUrl || '';
+      if (buffer) {
+        const stored = await storeOffchainFile(req.params.id, name, buffer);
+        if ((projectHash && String(projectHash).toLowerCase() !== stored.sha256) || (projectUrl && projectUrl !== stored.projectUrl)) {
+          return res.status(400).json({ error: 'Artifact hash or URL does not match supplied file' });
+        }
+        projectHash = stored.sha256;
+        projectUrl = stored.projectUrl;
+      }
+      const tx = await submit(actorId, 'ReviseProject', req.params.id, req.body.title ?? '', projectHash, projectUrl);
+      res.json({ project: tx.result, txId: tx.txId, blockNumber: tx.blockNumber, durationMs: tx.durationMs });
+    } catch (err) {
+      const message = extractFabricErrorMessage(err);
+      res.status(mapFabricErrorToStatus(message)).json({ error: message });
+    }
+  });
+
+  transactionRoute('get', '/projects/:id/versions/:version', 'GetProjectVersion', ['id', 'version'], 'project', 'researcher1', true);
+  transactionRoute('post', '/projects/:id/link-consents', 'ConsentProjectLink', ['id', 'targetProjectId'], 'result', 'universityAdmin1');
+  transactionRoute('post', '/projects/:id/links', 'LinkProjects', ['id', 'targetProjectId'], 'project', 'universityAdmin1');
+  transactionRoute('post', '/projects/:id/retract', 'RetractProject', ['id', 'reason'], 'project', 'universityAdmin1');
+  transactionRoute('post', '/contributions', 'ContributionContract:RegisterContribution', ['contributionId', 'projectId', 'version', 'description', 'evidenceUrl', 'evidenceHash', 'claimedSkills', 'supervisorId'], 'contribution', 'student1');
+  transactionRoute('post', '/contributions/:id/evaluate', 'ContributionContract:EvaluateContribution', ['id', 'decision', 'verifiedSkills'], 'contribution', 'sup1');
+  transactionRoute('post', '/contributions/:id/endorse', 'ContributionContract:EndorseContribution', ['id'], 'contribution', 'university1');
+  transactionRoute('get', '/contributions/:id', 'ContributionContract:GetContribution', ['id'], 'contribution', 'researcher1', true);
+  transactionRoute('post', '/credentials', 'CredentialContract:IssueCredential', ['credentialId', 'contributionId', 'skill'], 'credential', 'university1');
+  transactionRoute('get', '/credentials/:id/verify', 'CredentialContract:VerifyCredential', ['id'], 'credential', 'researcher1', true);
+  transactionRoute('post', '/credentials/:id/revoke', 'CredentialContract:RevokeCredential', ['id'], 'credential', 'university1');
+  transactionRoute('post', '/governance/proposals', 'GovernanceContract:Propose', ['proposalId', 'kind', 'subject'], 'proposal', 'university1');
+  transactionRoute('post', '/governance/proposals/:id/votes', 'GovernanceContract:Vote', ['id', 'yes'], 'proposal', 'university1');
+  transactionRoute('get', '/governance/proposals/:id', 'GovernanceContract:GetProposal', ['id'], 'proposal', 'university1', true);
+  transactionRoute('get', '/governance/members', 'GovernanceContract:GetMembers', [], 'members', 'university1', true);
 
   return app;
 }

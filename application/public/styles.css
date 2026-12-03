@@ -488,3 +488,14 @@ dialog::backdrop {
   background: #fafcfb;
   font-size: 0.88rem;
 }
+
+.workflow-result {
+  max-height: 28rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  margin-top: 1rem;
+}

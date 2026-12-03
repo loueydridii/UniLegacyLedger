@@ -64,15 +64,21 @@ export async function computeSha256File(filePath) {
 export async function storeOffchainFile(projectId, filename, buffer) {
   const safeProjectId = sanitizeSegment(projectId, 'projectId');
   const safeName = sanitizeSegment(path.basename(filename || 'project-artifact.bin'), 'filename');
-  const projectDir = path.join(OFFCHAIN_REPO_DIR, safeProjectId);
+  const sha256 = computeSha256Buffer(buffer);
+  const projectDir = path.join(OFFCHAIN_REPO_DIR, safeProjectId, sha256);
   await fs.mkdir(projectDir, { recursive: true });
   const targetPath = path.join(projectDir, safeName);
-  await fs.writeFile(targetPath, buffer);
-  const sha256 = computeSha256Buffer(buffer);
+  try {
+    await fs.writeFile(targetPath, buffer, { flag: 'wx' });
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    const existing = await fs.readFile(targetPath);
+    if (!existing.equals(buffer)) throw new Error('Existing artifact does not match its hash');
+  }
   return {
     filePath: targetPath,
     sha256,
-    projectUrl: `offchain://${safeProjectId}/${safeName}`,
+    projectUrl: `offchain://${safeProjectId}/${sha256}/${safeName}`,
   };
 }
 

@@ -26,16 +26,21 @@ type ProjectContract struct {
 
 // Project represents the minimal on-chain record defined in concept.md §8.
 type Project struct {
-	ProjectID         string `json:"projectId"`
-	StudentID         string `json:"studentId"`
-	Title             string `json:"title"`
-	ProjectHash       string `json:"projectHash"`
-	ProjectURL        string `json:"projectUrl"`
-	SupervisorID      string `json:"supervisorId"`
-	UniversityID      string `json:"universityId"`
-	ApprovalStatus    string `json:"approvalStatus"`
-	RegisteredAt      string `json:"registeredAt"`
-	ApprovalTimestamp string `json:"approvalTimestamp"`
+	ProjectID         string   `json:"projectId"`
+	StudentID         string   `json:"studentId"`
+	Title             string   `json:"title"`
+	ProjectHash       string   `json:"projectHash"`
+	ProjectURL        string   `json:"projectUrl"`
+	SupervisorID      string   `json:"supervisorId"`
+	UniversityID      string   `json:"universityId"`
+	ApprovalStatus    string   `json:"approvalStatus"`
+	RegisteredAt      string   `json:"registeredAt"`
+	ApprovalTimestamp string   `json:"approvalTimestamp"`
+	Version           int      `json:"version"`
+	OriginMSP         string   `json:"originMsp,omitempty"`
+	LinkedProjectIDs  []string `json:"linkedProjectIds,omitempty"`
+	RetractedAt       string   `json:"retractedAt,omitempty"`
+	RetractionReason  string   `json:"retractionReason,omitempty"`
 }
 
 // ProjectHistoryEntry represents a single historical ledger commit for a project key.
@@ -69,12 +74,15 @@ func (c *ProjectContract) RegisterProject(
 	if caller.UserID != studentID {
 		return nil, fmt.Errorf("access denied: caller '%s' cannot register project on behalf of student '%s'", caller.UserID, studentID)
 	}
+	if origin := legacyUniversityMSP(universityID); origin != "" && origin != caller.MSPID {
+		return nil, fmt.Errorf("access denied: caller MSP '%s' cannot register for university '%s'", caller.MSPID, universityID)
+	}
 
-	exists, err := c.ProjectExists(ctx, projectID)
+	existing, err := ctx.GetStub().GetState(projectID)
 	if err != nil {
 		return nil, err
 	}
-	if exists {
+	if len(existing) != 0 {
 		return nil, fmt.Errorf("project '%s' already exists", projectID)
 	}
 
@@ -94,14 +102,11 @@ func (c *ProjectContract) RegisterProject(
 		ApprovalStatus:    StatusPending,
 		RegisteredAt:      registeredAt,
 		ApprovalTimestamp: "",
+		Version:           1,
+		OriginMSP:         caller.MSPID,
 	}
 
-	data, err := json.Marshal(project)
-	if err != nil {
-		return nil, fmt.Errorf("failed to marshal project: %w", err)
-	}
-
-	if err := ctx.GetStub().PutState(projectID, data); err != nil {
+	if err := writeProject(ctx.GetStub(), projectID, project); err != nil {
 		return nil, fmt.Errorf("failed to write project to world state: %w", err)
 	}
 
@@ -138,6 +143,14 @@ func (c *ProjectContract) ApproveProject(
 	if project.SupervisorID != caller.UserID {
 		return nil, fmt.Errorf("access denied: supervisor '%s' is not assigned to project '%s' (assigned: '%s')", caller.UserID, projectID, project.SupervisorID)
 	}
+	if project.originMSP() != "" {
+		if err := requireProjectOrigin(caller, project); err != nil {
+			return nil, err
+		}
+	}
+	if err := project.requireActive(); err != nil {
+		return nil, err
+	}
 
 	if project.ApprovalStatus != StatusPending {
 		return nil, fmt.Errorf("project '%s' cannot be reviewed: current status is '%s', expected '%s'", projectID, project.ApprovalStatus, StatusPending)
@@ -151,12 +164,7 @@ func (c *ProjectContract) ApproveProject(
 	project.ApprovalStatus = decision
 	project.ApprovalTimestamp = approvalTimestamp
 
-	data, err := json.Marshal(project)
-	if err != nil {
-		return nil, fmt.Errorf("failed to marshal updated project: %w", err)
-	}
-
-	if err := ctx.GetStub().PutState(projectID, data); err != nil {
+	if err := writeProject(ctx.GetStub(), projectID, project); err != nil {
 		return nil, fmt.Errorf("failed to update project in world state: %w", err)
 	}
 
@@ -177,15 +185,14 @@ func (c *ProjectContract) GetProject(ctx contractapi.TransactionContextInterface
 	if err != nil {
 		return nil, fmt.Errorf("failed to read world state for project '%s': %w", projectID, err)
 	}
-	if len(data) == 0 {
-		return nil, fmt.Errorf("project '%s' does not exist", projectID)
-	}
-
-	var project Project
-	if err := json.Unmarshal(data, &project); err != nil {
+	project, err := decodeProjectAtKey(projectID, data)
+	if err != nil {
 		return nil, fmt.Errorf("failed to unmarshal project '%s': %w", projectID, err)
 	}
-	return &project, nil
+	if project == nil {
+		return nil, fmt.Errorf("project '%s' does not exist", projectID)
+	}
+	return project, nil
 }
 
 // ProjectExists returns true if a project with the given projectId is stored in world state.
@@ -197,7 +204,8 @@ func (c *ProjectContract) ProjectExists(ctx contractapi.TransactionContextInterf
 	if err != nil {
 		return false, fmt.Errorf("failed to check project existence for '%s': %w", projectID, err)
 	}
-	return len(data) > 0, nil
+	project, err := decodeProjectAtKey(projectID, data)
+	return project != nil, err
 }
 
 // GetProjectHistory returns the immutable ledger modification history for a projectId.
@@ -229,6 +237,7 @@ func (c *ProjectContract) GetProjectHistory(ctx contractapi.TransactionContextIn
 			if err := json.Unmarshal(mod.Value, &proj); err != nil {
 				return nil, fmt.Errorf("failed unmarshaling history record: %w", err)
 			}
+			proj.normalizeVersion()
 			entry.Project = &proj
 		}
 		history = append(history, entry)
@@ -250,28 +259,30 @@ func (c *ProjectContract) GetAllProjects(ctx contractapi.TransactionContextInter
 		if err != nil {
 			return nil, fmt.Errorf("failed iterating projects: %w", err)
 		}
-		var proj Project
-		if err := json.Unmarshal(kv.Value, &proj); err != nil {
+		project, err := decodeProjectAtKey(kv.Key, kv.Value)
+		if err != nil {
 			return nil, fmt.Errorf("failed unmarshaling project '%s': %w", kv.Key, err)
 		}
-		projects = append(projects, &proj)
+		if project != nil {
+			projects = append(projects, project)
+		}
 	}
 	return projects, nil
 }
 
 func validateProjectInputs(projectID, studentID, title, projectHash, projectURL, supervisorID, universityID string) error {
-	required := map[string]string{
-		"projectId":    projectID,
-		"studentId":    studentID,
-		"title":        title,
-		"projectHash":  projectHash,
-		"projectUrl":   projectURL,
-		"supervisorId": supervisorID,
-		"universityId": universityID,
+	required := []struct{ field, value string }{
+		{"projectId", projectID},
+		{"studentId", studentID},
+		{"title", title},
+		{"projectHash", projectHash},
+		{"projectUrl", projectURL},
+		{"supervisorId", supervisorID},
+		{"universityId", universityID},
 	}
-	for field, val := range required {
-		if strings.TrimSpace(val) == "" {
-			return fmt.Errorf("missing required field '%s'", field)
+	for _, input := range required {
+		if strings.TrimSpace(input.value) == "" {
+			return fmt.Errorf("missing required field '%s'", input.field)
 		}
 	}
 	if len(projectHash) != 64 {

@@ -88,8 +88,12 @@ echo "[3/4] Enrolling Org1 (University A) identities..."
 enroll_user "org1.example.com" "ca-org1" "7054" "org1" "student1" "${CA_STUDENT1_SECRET:-student1pw}" "student"
 enroll_user "org1.example.com" "ca-org1" "7054" "org1" "sup1" "${CA_SUP1_SECRET:-sup1pw}" "supervisor"
 enroll_user "org1.example.com" "ca-org1" "7054" "org1" "researcher1" "${CA_RESEARCHER1_SECRET:-researcher1pw}" "researcher"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "university1" "${CA_UNIVERSITY1_SECRET:-university1pw}" "university"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "universityAdmin1" "${CA_UNIVERSITY_ADMIN1_SECRET:-universityAdmin1pw}" "universityAdmin"
 
 echo "[4/4] Enrolling Org2 (University B) identities..."
 enroll_user "org2.example.com" "ca-org2" "8054" "org2" "sup2" "${CA_SUP2_SECRET:-sup2pw}" "supervisor"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "university2" "${CA_UNIVERSITY2_SECRET:-university2pw}" "university"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "universityAdmin2" "${CA_UNIVERSITY_ADMIN2_SECRET:-universityAdmin2pw}" "universityAdmin"
 
 echo "Network and identities ready on channel '${CHANNEL_NAME}'."
