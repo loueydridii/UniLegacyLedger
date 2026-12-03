@@ -22,6 +22,10 @@
             <option value="sup1">sup1 (Org1MSP · Supervisor)</option>
             <option value="sup2">sup2 (Org2MSP · Supervisor)</option>
             <option value="researcher1">researcher1 (Org1MSP · Researcher)</option>
+            <option value="universityAdmin1">universityAdmin1 (University A administrator)</option>
+            <option value="universityAdmin2">universityAdmin2 (University B administrator)</option>
+            <option value="university1">university1 (University A representative)</option>
+            <option value="university2">university2 (University B representative)</option>
           </select>
         </div>
         <div class="sse-pill" id="sse-status" role="status" aria-live="polite">
@@ -178,6 +182,18 @@
           </tbody>
         </table>
       </div>
+    </section>
+
+    <section class="card card-wide" aria-labelledby="transactions-heading">
+      <h2 id="transactions-heading">Project and consortium workflows</h2>
+      <p class="card-desc">Select an action and the identity authorized to perform it.</p>
+      <div class="form-group"><label for="workflow-action">Action</label><select id="workflow-action"></select></div>
+      <p id="workflow-help" class="hint"></p>
+      <form id="workflow-form">
+        <div id="workflow-fields"></div>
+        <button class="btn btn-primary" type="submit">Submit</button>
+      </form>
+      <pre id="workflow-result" class="workflow-result" role="status" aria-live="polite" hidden></pre>
     </section>
 
     <section class="card card-wide" aria-labelledby="events-heading">

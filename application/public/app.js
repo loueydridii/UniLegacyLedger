@@ -276,10 +276,15 @@ function renderProjects(projects) {
 
     const tdStatus = document.createElement('td');
     tdStatus.append(createBadge(proj.approvalStatus));
+    if (proj.retractedAt) {
+      const retracted = document.createElement('div');
+      retracted.textContent = `Retracted: ${proj.retractionReason || 'No reason supplied'}`;
+      tdStatus.append(retracted);
+    }
 
     const tdHash = document.createElement('td');
     const hashCode = document.createElement('code');
-    hashCode.textContent = `${proj.projectHash.slice(0, 14)}…`;
+    hashCode.textContent = `v${proj.version || 1} · ${proj.projectHash.slice(0, 14)}…`;
     hashCode.title = proj.projectHash;
     tdHash.append(hashCode);
 
@@ -471,6 +476,104 @@ clearEventsBtn.addEventListener('click', () => {
   li.textContent = 'Waiting for committed chaincode events…';
   eventsList.append(li);
 });
+
+const workflowActions = [
+  { name: 'Submit a project revision', method: 'POST', path: '/projects/{projectId}/revisions', help: 'The originating student submits a new title and file. The revision returns to Pending.', fields: [['projectId', 'Project ID'], ['title', 'Title'], ['file', 'Revised file', 'file']] },
+  { name: 'View a historical version', path: '/projects/{projectId}/versions/{version}', fields: [['projectId', 'Project ID'], ['version', 'Version', 'number']] },
+  { name: 'Verify a historical version file', method: 'POST', path: '/projects/{projectId}/versions/{version}/verify', fields: [['projectId', 'Project ID'], ['version', 'Version', 'number'], ['file', 'File to verify', 'file']] },
+  { name: 'Consent to a project link', method: 'POST', path: '/projects/{projectId}/link-consents', help: 'The target university administrator grants consent for this source-to-target link.', fields: [['projectId', 'Source project ID'], ['targetProjectId', 'Target project ID']] },
+  { name: 'Link projects', method: 'POST', path: '/projects/{projectId}/links', help: 'The source university administrator creates the link. Cross-university links require target consent.', fields: [['projectId', 'Source project ID'], ['targetProjectId', 'Target project ID']] },
+  { name: 'Retract a project', method: 'POST', path: '/projects/{projectId}/retract', help: 'The originating university administrator records a retraction reason.', fields: [['projectId', 'Project ID'], ['reason', 'Reason']] },
+  { name: 'Register a contribution', method: 'POST', path: '/contributions', help: 'Register evidence against an approved project version.', fields: [['contributionId', 'Contribution ID'], ['projectId', 'Project ID'], ['version', 'Project version', 'number'], ['description', 'Description'], ['evidenceUrl', 'Evidence URL'], ['evidenceHash', 'Evidence SHA-256'], ['claimedSkills', 'Claimed skills, comma separated', 'skills'], ['supervisorId', 'Supervisor ID']] },
+  { name: 'Evaluate a contribution', method: 'POST', path: '/contributions/{contributionId}/evaluate', fields: [['contributionId', 'Contribution ID'], ['decision', 'Decision', 'decision'], ['verifiedSkills', 'Verified skills, comma separated', 'skills']] },
+  { name: 'Endorse a contribution', method: 'POST', path: '/contributions/{contributionId}/endorse', fields: [['contributionId', 'Contribution ID']] },
+  { name: 'View a contribution', path: '/contributions/{contributionId}', fields: [['contributionId', 'Contribution ID']] },
+  { name: 'Issue a credential', method: 'POST', path: '/credentials', fields: [['credentialId', 'Credential ID'], ['contributionId', 'Contribution ID'], ['skill', 'Verified skill']] },
+  { name: 'Verify a credential', path: '/credentials/{credentialId}/verify', fields: [['credentialId', 'Credential ID']] },
+  { name: 'Revoke a credential', method: 'POST', path: '/credentials/{credentialId}/revoke', fields: [['credentialId', 'Credential ID']] },
+  { name: 'Create a governance proposal', method: 'POST', path: '/governance/proposals', fields: [['proposalId', 'Proposal ID'], ['kind', 'Proposal kind', 'kind'], ['subject', 'Subject']] },
+  { name: 'Vote on a proposal', method: 'POST', path: '/governance/proposals/{proposalId}/votes', fields: [['proposalId', 'Proposal ID'], ['yes', 'Vote', 'vote']] },
+  { name: 'View a proposal', path: '/governance/proposals/{proposalId}', fields: [['proposalId', 'Proposal ID']] },
+  { name: 'View governance members', path: '/governance/members', fields: [] },
+];
+
+const workflowAction = document.getElementById('workflow-action');
+const workflowFields = document.getElementById('workflow-fields');
+const workflowForm = document.getElementById('workflow-form');
+const workflowResult = document.getElementById('workflow-result');
+for (const [index, action] of workflowActions.entries()) {
+  workflowAction.add(new Option(action.name, String(index)));
+}
+
+function renderWorkflow() {
+  const action = workflowActions[Number(workflowAction.value)];
+  document.getElementById('workflow-help').textContent = action.help || '';
+  workflowFields.replaceChildren();
+  workflowResult.hidden = true;
+  for (const [name, label, kind] of action.fields) {
+    const group = document.createElement('div');
+    group.className = 'form-group';
+    const caption = document.createElement('label');
+    caption.htmlFor = `workflow-${name}`;
+    caption.textContent = label;
+    let input;
+    if (['decision', 'kind', 'vote'].includes(kind)) {
+      input = document.createElement('select');
+      const choices = kind === 'decision' ? ['Approved', 'Rejected'] : kind === 'vote' ? ['Yes', 'No'] : ['AddMember', 'RemoveMember', 'Policy', 'FundamentalPolicy', 'Upgrade'];
+      for (const choice of choices) input.add(new Option(choice, choice));
+    } else {
+      input = document.createElement('input');
+      input.type = kind === 'file' ? 'file' : kind === 'number' ? 'number' : 'text';
+      if (kind === 'number') { input.min = '1'; input.step = '1'; }
+    }
+    input.id = `workflow-${name}`;
+    input.name = name;
+    input.required = kind !== 'skills';
+    group.append(caption, input);
+    workflowFields.append(group);
+  }
+}
+workflowAction.addEventListener('change', renderWorkflow);
+workflowForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const action = workflowActions[Number(workflowAction.value)];
+  const values = new FormData(workflowForm);
+  const path = action.path.replace(/\{(\w+)\}/g, (_, key) => encodeURIComponent(values.get(key)));
+  const button = workflowForm.querySelector('button');
+  button.disabled = true;
+  try {
+    const headers = { 'x-actor-id': getActor() };
+    const options = { method: action.method || 'GET', headers };
+    if (action.method === 'POST') {
+      for (const match of action.path.matchAll(/\{(\w+)\}/g)) values.delete(match[1]);
+      if (action.fields.some((field) => field[2] === 'file')) {
+        options.body = values;
+      } else {
+        const body = Object.fromEntries(values);
+        for (const [name, , kind] of action.fields) {
+          if (kind === 'skills') body[name] = body[name].split(',').map((skill) => skill.trim()).filter(Boolean);
+          if (kind === 'number') body[name] = Number(body[name]);
+          if (kind === 'vote') body[name] = body[name] === 'Yes';
+        }
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+      }
+    }
+    const response = await fetch(path, options);
+    const data = await response.json();
+    workflowResult.textContent = response.ok ? JSON.stringify(data, null, 2) : `HTTP ${response.status}: ${data.error || 'Request failed'}`;
+    workflowResult.className = `workflow-result ${response.ok ? 'ok' : 'err'}`;
+    workflowResult.hidden = false;
+    if (response.ok && action.method === 'POST' && path.startsWith('/projects/')) await loadProjects();
+  } catch (error) {
+    workflowResult.textContent = error.message || 'Request failed';
+    workflowResult.className = 'workflow-result err';
+    workflowResult.hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+});
+renderWorkflow();
 
 generateDemoId();
 loadProjects();

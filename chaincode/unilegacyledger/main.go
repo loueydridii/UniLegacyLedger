@@ -8,7 +8,7 @@ import (
 
 func main() {
 	projectContract := new(ProjectContract)
-	chaincode, err := contractapi.NewChaincode(projectContract)
+	chaincode, err := contractapi.NewChaincode(projectContract, new(ContributionContract), new(CredentialContract), new(GovernanceContract))
 	if err != nil {
 		log.Panicf("error creating unilegacyledger chaincode: %v", err)
 	}

@@ -26,3 +26,35 @@ test('GET /health returns service status and security headers', async () => {
     server.close();
   }
 });
+
+test('version verification and consortium routes pass the requested arguments to Fabric', async () => {
+  const calls = [];
+  const gateway = {
+    evaluateTransactionWithMeta: async (...args) => {
+      calls.push(args);
+      return { result: { projectId: 'p1', version: 1, projectHash: 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad' }, durationMs: 1 };
+    },
+    submitTransactionWithMeta: async (...args) => {
+      calls.push(args);
+      return { result: {}, txId: 'tx', blockNumber: '1', durationMs: 1 };
+    },
+  };
+  const server = await new Promise((resolve) => {
+    const s = createApp(gateway).listen(0, () => resolve(s));
+  });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    const verify = await fetch(`${base}/projects/p1/versions/1/verify`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fileContent: 'abc' }),
+    });
+    assert.equal((await verify.json()).matches, true);
+    assert.deepEqual(calls.pop(), ['researcher1', 'GetProjectVersion', 'p1', '1']);
+    const vote = await fetch(`${base}/governance/proposals/p1/votes`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ yes: false }),
+    });
+    assert.equal(vote.status, 200);
+    assert.deepEqual(calls.pop(), ['university1', 'GovernanceContract:Vote', 'p1', false]);
+  } finally {
+    server.close();
+  }
+});

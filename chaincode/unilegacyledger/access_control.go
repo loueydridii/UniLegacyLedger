@@ -7,8 +7,9 @@ import (
 )
 
 const (
-	RoleStudent    = "student"
-	RoleSupervisor = "supervisor"
+	RoleStudent                = "student"
+	RoleSupervisor             = "supervisor"
+	projectUniversityAdminRole = "universityAdmin"
 )
 
 // CallerIdentity captures the authenticated Fabric MSP identity and ECert attributes.
@@ -67,4 +68,11 @@ func RequireRole(ctx contractapi.TransactionContextInterface, expectedRole strin
 		return nil, fmt.Errorf("access denied: role '%s' required, caller '%s' has role '%s'", expectedRole, caller.UserID, caller.Role)
 	}
 	return caller, nil
+}
+
+func requireProjectOrigin(caller *CallerIdentity, project *Project) error {
+	if origin := project.originMSP(); origin == "" || origin != caller.MSPID {
+		return fmt.Errorf("access denied: caller MSP '%s' is not the origin of project '%s'", caller.MSPID, project.ProjectID)
+	}
+	return nil
 }

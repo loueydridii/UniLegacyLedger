@@ -88,8 +88,12 @@ echo "[3/4] Enrolling Org1 (University A) identities..."
 enroll_user "org1.example.com" "ca-org1" "7054" "org1" "student1" "${CA_STUDENT1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "student"
 enroll_user "org1.example.com" "ca-org1" "7054" "org1" "sup1" "${CA_SUP1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "supervisor"
 enroll_user "org1.example.com" "ca-org1" "7054" "org1" "researcher1" "${CA_RESEARCHER1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "researcher"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "university1" "${CA_UNIVERSITY1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "university"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "universityAdmin1" "${CA_UNIVERSITY_ADMIN1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "universityAdmin"
 
 echo "[4/4] Enrolling Org2 (University B) identities..."
 enroll_user "org2.example.com" "ca-org2" "8054" "org2" "sup2" "${CA_SUP2_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "supervisor"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "university2" "${CA_UNIVERSITY2_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "university"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "universityAdmin2" "${CA_UNIVERSITY_ADMIN2_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "universityAdmin"
 
 echo "Network and identities ready on channel '${CHANNEL_NAME}'."

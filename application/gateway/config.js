@@ -56,6 +56,32 @@ export const CHANNEL_NAME = process.env.FABRIC_CHANNEL || 'unilegacychannel';
 export const CHAINCODE_NAME = process.env.FABRIC_CHAINCODE || 'unilegacyledger';
 
 export const ACTORS = {
+  universityAdmin1: {
+    actorId: 'universityAdmin1', mspId: 'Org1MSP', orgDomain: 'org1.example.com',
+    peerEndpoint: process.env.ORG1_PEER_ENDPOINT || 'localhost:7051',
+    peerHostAlias: 'peer0.org1.example.com', userDirName: 'universityAdmin1@org1.example.com',
+  },
+  universityAdmin2: {
+    actorId: 'universityAdmin2', mspId: 'Org2MSP', orgDomain: 'org2.example.com',
+    peerEndpoint: process.env.ORG2_PEER_ENDPOINT || 'localhost:9051',
+    peerHostAlias: 'peer0.org2.example.com', userDirName: 'universityAdmin2@org2.example.com',
+  },
+  university1: {
+    actorId: 'university1',
+    mspId: 'Org1MSP',
+    orgDomain: 'org1.example.com',
+    peerEndpoint: process.env.ORG1_PEER_ENDPOINT || 'localhost:7051',
+    peerHostAlias: 'peer0.org1.example.com',
+    userDirName: 'university1@org1.example.com',
+  },
+  university2: {
+    actorId: 'university2',
+    mspId: 'Org2MSP',
+    orgDomain: 'org2.example.com',
+    peerEndpoint: process.env.ORG2_PEER_ENDPOINT || 'localhost:9051',
+    peerHostAlias: 'peer0.org2.example.com',
+    userDirName: 'university2@org2.example.com',
+  },
   student1: {
     actorId: 'student1',
     mspId: 'Org1MSP',
