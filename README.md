@@ -17,10 +17,18 @@ UniLegacyLedger/
 ├── chaincode/
 │   └── unilegacyledger/
 │       ├── go.mod
-│       ├── main.go                    # Chaincode entrypoint (contractapi)
-│       ├── access_control.go          # Shared identity & role checks (student / supervisor)
-│       ├── project_contract.go        # RegisterProject, ApproveProject, GetProject, GetProjectHistory
-│       └── project_contract_test.go   # Go unit tests
+│       ├── go.sum
+│       ├── main.go                    # Register and start all four Fabric contracts
+│       ├── access_control.go          # Shared identity, role, and university authority checks
+│       ├── ledger.go                  # Shared record storage, timestamps, and events
+│       ├── validation.go              # Project input and skill-list validation
+│       ├── project_contract.go        # Project registration, review, queries, and history
+│       ├── project_versions.go        # Revisions and historical versions
+│       ├── project_provenance.go      # Link consent, links, and retraction
+│       ├── contribution_contract.go   # Evidence registration, evaluation, and endorsement
+│       ├── credential_contract.go     # Credential issuance, lookup, and revocation
+│       ├── governance_contract.go     # Membership, proposals, and voting
+│       └── *_test.go                  # Tests beside the contract or project capability they cover
 ├── application/
 │   ├── Dockerfile                     # Non-root Node.js API container image
 │   ├── .dockerignore
@@ -35,6 +43,7 @@ UniLegacyLedger/
 │   └── deploy-chaincode.sh            # Packages, approves (Org1 & Org2), and commits chaincode
 ├── tests/
 │   ├── scenario_tests.mjs             # Automated end-to-end tests T1–T8
+│   ├── consortium_scenarios.ts        # Versions, contributions, credentials, and governance
 │   └── kpi_benchmark.mjs              # 5-iteration latency KPI benchmark
 └── docs/
     ├── GUIDE.md                       # Complete setup, Docker, and usage guide
@@ -42,6 +51,11 @@ UniLegacyLedger/
 ```
 
 ## Quick Start
+
+The chaincode stays in one Go package (`package main`). Each contract file owns its
+contract declaration, record types, and transactions. Project versions and provenance
+extend `ProjectContract` in focused files. Shared storage and validation helpers stay
+separate from domain rules; `main.go` only assembles and starts the contracts.
 
 ### 1. Configure Environment
 ```bash
@@ -74,5 +88,10 @@ docker compose up --build -d
 node tests/scenario_tests.mjs
 node tests/kpi_benchmark.mjs
 ```
+
+For the extended workflows, run `bun tests/consortium_scenarios.ts` against the
+local two-university test network with the university and administrator identities
+enrolled. This creates uniquely named test records, records a demonstration policy
+decision, and retracts its test project after checking the full workflow.
 
 Captured execution evidence and KPI results are documented in [docs/test-results.md](docs/test-results.md).
