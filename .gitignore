@@ -16,6 +16,7 @@ application/offchain-repo/
 fabric-samples/
 chaincode/**/vendor/
 
-# OS / IDE
+# OS / IDE / local review artifacts
 .DS_Store
 Thumbs.db
+.unslop-anything/

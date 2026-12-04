@@ -3,220 +3,472 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UniLegacyLedger — Consortium Academic Provenance Portal</title>
+  <meta name="color-scheme" content="light dark">
+  <title>UniLegacyLedger — Academic Consortium Provenance Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
+  <a class="skip-link" href="#main-content">Skip to main workspace</a>
+
+  <header class="masthead">
+    <div class="container masthead-inner">
       <div class="brand">
-        <h1>UniLegacyLedger</h1>
-        <p class="subtitle">Hyperledger Fabric Academic Provenance &amp; Verification Portal</p>
+        <a class="brand-link" href="#ledger" aria-label="UniLegacyLedger home">
+          <svg class="brand-mark" width="34" height="34" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <polygon points="64,16 91.7,32 64,48 36.3,32" fill="#46c2d1"/>
+            <polygon points="36.3,37.2 61.6,51.8 61.6,83.8 36.3,69.2" fill="#46c2d1"/>
+            <polygon points="66.4,51.8 91.7,37.2 91.7,69.2 66.4,83.8" fill="#46c2d1"/>
+            <polygon points="20.7,65.4 61.6,89 61.6,113 20.7,89.4" fill="#f1f7f8"/>
+            <polygon points="66.4,89 107.3,65.4 107.3,89.4 66.4,113" fill="#f1f7f8"/>
+          </svg>
+          <span class="brand-text">
+            <h1 class="brand-name"><span class="brand-primary">UniLegacy</span><span class="brand-accent">Ledger</span></h1>
+            <span class="brand-meta">Hyperledger Fabric · <code>unilegacychannel</code></span>
+          </span>
+        </a>
       </div>
-      <div class="header-controls">
-        <div class="actor-control">
-          <label for="actor-select">Active Fabric Identity</label>
-          <select id="actor-select" name="actorId">
-            <option value="student1">student1 (Org1MSP · Student)</option>
-            <option value="sup1">sup1 (Org1MSP · Supervisor)</option>
-            <option value="sup2">sup2 (Org2MSP · Supervisor)</option>
-            <option value="researcher1">researcher1 (Org1MSP · Researcher)</option>
-            <option value="universityAdmin1">universityAdmin1 (University A administrator)</option>
-            <option value="universityAdmin2">universityAdmin2 (University B administrator)</option>
-            <option value="university1">university1 (University A representative)</option>
-            <option value="university2">university2 (University B representative)</option>
-          </select>
+
+      <div class="masthead-controls">
+        <div class="actor-switcher" id="actor-dropdown">
+          <span class="actor-label" id="actor-dropdown-label">Fabric Identity</span>
+          <button
+            type="button"
+            class="actor-trigger"
+            id="actor-trigger"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="actor-menu"
+            aria-labelledby="actor-dropdown-label actor-trigger-text"
+          >
+            <span id="actor-trigger-text">student1 · Student (Org1MSP)</span>
+            <svg class="actor-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.25 6.25L8 10L11.75 6.25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="actor-menu" id="actor-menu" role="region" aria-label="Choose Fabric identity" hidden>
+            <ul class="actor-list" id="actor-list"></ul>
+          </div>
         </div>
-        <div class="sse-pill" id="sse-status" role="status" aria-live="polite">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="sse-status-text">Connecting events…</span>
-        </div>
+
+        <button type="button" class="btn-theme" id="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+          <svg id="theme-toggle-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.25A5.75 5.75 0 1 0 13.75 8 4.4 4.4 0 0 1 8 2.25Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          <span id="theme-toggle-label">Light</span>
+        </button>
       </div>
     </div>
+
+    <nav class="workspace-nav" aria-label="Consortium workspaces">
+      <div class="container workspace-nav-inner">
+        <a class="nav-tab" href="#ledger" data-view="ledger">Projects Ledger <span class="nav-count" id="nav-project-count">–</span></a>
+        <a class="nav-tab" href="#verify" data-view="verify">Hash Verifier</a>
+        <a class="nav-tab" href="#contributions" data-view="contributions">Contributions</a>
+        <a class="nav-tab" href="#credentials" data-view="credentials">Credentials</a>
+        <a class="nav-tab" href="#governance" data-view="governance">Governance</a>
+      </div>
+    </nav>
   </header>
 
-  <main class="container layout-grid">
-    <section class="card" aria-labelledby="register-heading">
-      <h2 id="register-heading">1. Register Academic Project</h2>
-      <p class="card-desc">Submits project metadata + SHA-256 file digest on-chain (<code>RegisterProject</code>). Requires a <code>student</code> identity.</p>
+  <div class="context-strip">
+    <div class="container context-strip-inner">
+      <p class="actor-authority" id="actor-authority" aria-live="polite">
+        Acting as <strong>student1</strong> (<code>Org1MSP</code> · Student) — authorized to register projects, submit revisions, and log contribution evidence.
+      </p>
+      <span class="ledger-latency" id="ledger-latency"></span>
+    </div>
+  </div>
 
-      <form id="register-form" aria-labelledby="register-heading" novalidate>
-        <div class="form-group">
-          <label for="reg-project-id">Project ID <span aria-hidden="true">*</span></label>
-          <input
-            type="text"
-            id="reg-project-id"
-            name="projectId"
-            required
-            pattern="[A-Za-z0-9._-]+"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            aria-describedby="reg-id-help"
-          >
-          <span id="reg-id-help" class="hint">Alphanumeric, dots, underscores, or hyphens (e.g. PROJ-2026-DEMO).</span>
-        </div>
-
-        <div class="form-group">
-          <label for="reg-title">Project Title <span aria-hidden="true">*</span></label>
-          <input
-            type="text"
-            id="reg-title"
-            name="title"
-            required
-            minlength="3"
-            placeholder="e.g. Cross-University Provenance Ledger"
-          >
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="reg-supervisor">Assigned Supervisor <span aria-hidden="true">*</span></label>
-            <select id="reg-supervisor" name="supervisorId" required>
-              <option value="sup1">sup1 (University A)</option>
-              <option value="sup2">sup2 (University B)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="reg-university">University <span aria-hidden="true">*</span></label>
-            <select id="reg-university" name="universityId" required>
-              <option value="UniversityA">UniversityA (Org1MSP)</option>
-              <option value="UniversityB">UniversityB (Org2MSP)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="reg-file">Project Deliverable File (Stored Off-Chain)</label>
-          <input type="file" id="reg-file" name="file" aria-describedby="reg-file-help">
-          <span id="reg-file-help" class="hint">Optional: if omitted, uses the built-in sample report so you can demo immediately.</span>
-        </div>
-
-        <div class="hash-preview" id="reg-hash-preview" hidden>
-          <strong>Client SHA-256 Preview:</strong>
-          <code id="reg-hash-value"></code>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="reg-submit-btn">Register on Ledger</button>
-          <button type="button" class="btn btn-secondary" id="reg-new-id-btn">New Project ID</button>
-        </div>
-
-        <div id="register-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-      </form>
-    </section>
-
-    <section class="card" aria-labelledby="verify-heading">
-      <h2 id="verify-heading">2. Off-Chain Hash Integrity Verifier (T8)</h2>
-      <p class="card-desc">Computes SHA-256 of a file or text payload and compares it against the immutable on-chain <code>projectHash</code>.</p>
-
-      <form id="verify-form" aria-labelledby="verify-heading" novalidate>
-        <div class="form-group">
-          <label for="ver-project-id">Project ID <span aria-hidden="true">*</span></label>
-          <input
-            type="text"
-            id="ver-project-id"
-            name="projectId"
-            required
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            placeholder="Select a project from the ledger or type ID"
-          >
-        </div>
-
-        <div class="form-group">
-          <label for="ver-file">Upload File to Verify</label>
-          <input type="file" id="ver-file" name="file">
-        </div>
-
-        <div class="form-group">
-          <label for="ver-text">Or Test Raw Text Content (Tamper Check)</label>
-          <textarea
-            id="ver-text"
-            name="fileContent"
-            rows="3"
-            placeholder="Optional: paste text or leave empty to verify against the built-in sample report"
-          ></textarea>
-        </div>
-
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="ver-submit-btn">Verify Integrity</button>
-          <button type="button" class="btn btn-secondary" id="ver-sample-btn">Use Built-in Sample File</button>
-        </div>
-
-        <div id="verify-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
-      </form>
-    </section>
-
-    <section class="card card-wide" aria-labelledby="projects-heading">
-      <div class="section-header">
+  <main id="main-content" class="container workspace-main" tabindex="-1">
+    <!-- ==================== VIEW 1: LEDGER ==================== -->
+    <section id="view-ledger" class="workspace-view" data-view-panel="ledger" aria-labelledby="ledger-heading">
+      <div class="view-toolbar">
         <div>
-          <h2 id="projects-heading">3. On-Chain Academic Projects</h2>
-          <p class="card-desc">Live world state on <code>unilegacychannel</code>. Approvals require the assigned <code>supervisor</code> identity.</p>
+          <h2 id="ledger-heading">On-Chain Academic Projects</h2>
+          <p class="view-lead">Committed world state on <code>unilegacychannel</code>. Each record binds institutional metadata to an off-chain SHA-256 artifact digest.</p>
         </div>
-        <button type="button" class="btn btn-secondary" id="refresh-projects-btn">Refresh Ledger</button>
+        <div class="toolbar-actions">
+          <button type="button" class="btn btn-primary" id="toggle-register-btn" aria-expanded="false" aria-controls="register-panel">Register project</button>
+          <button type="button" class="btn btn-secondary" id="refresh-projects-btn">Refresh ledger</button>
+        </div>
       </div>
+
+      <section id="register-panel" class="ruled-panel" aria-labelledby="register-heading" hidden>
+        <div class="panel-header">
+          <div>
+            <h3 id="register-heading">Register Academic Project</h3>
+            <p class="panel-desc">Writes project metadata and SHA-256 file digest via <code>RegisterProject</code>. Requires a <code>student</code> identity.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="close-register-btn">Close form</button>
+        </div>
+
+        <form id="register-form" novalidate>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="reg-project-id">Project ID <span class="req" aria-hidden="true">*</span></label>
+              <div class="input-with-btn">
+                <input
+                  type="text"
+                  id="reg-project-id"
+                  name="projectId"
+                  required
+                  pattern="[A-Za-z0-9._\-]+"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  aria-describedby="reg-id-help"
+                >
+                <button type="button" class="btn btn-secondary" id="reg-new-id-btn">Generate ID</button>
+              </div>
+              <span id="reg-id-help" class="hint">Letters, digits, dots, underscores, or hyphens (e.g. PROJ-2026-DEMO).</span>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-title">Project Title <span class="req" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="reg-title"
+                name="title"
+                required
+                minlength="3"
+                placeholder="e.g. Academic Provenance Ledger"
+              >
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="reg-supervisor">Assigned Supervisor <span class="req" aria-hidden="true">*</span></label>
+              <select id="reg-supervisor" name="supervisorId" required>
+                <option value="sup1">sup1 · University A</option>
+                <option value="sup2">sup2 · University B</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-university">Originating University <span class="req" aria-hidden="true">*</span></label>
+              <select id="reg-university" name="universityId" required>
+                <option value="UniversityA">UniversityA (Org1MSP)</option>
+                <option value="UniversityB">UniversityB (Org2MSP)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-file">Deliverable File (Off-Chain)</label>
+              <input type="file" id="reg-file" name="file" aria-describedby="reg-file-help">
+              <span id="reg-file-help" class="hint">Optional — defaults to built-in sample report.</span>
+            </div>
+          </div>
+
+          <div class="digest-stamp" id="reg-hash-preview" hidden>
+            <span class="stamp-label">Client SHA-256 preview</span>
+            <code class="stamp-hash" id="reg-hash-value"></code>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="reg-submit-btn">Register project on ledger</button>
+          </div>
+
+          <div id="register-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+        </form>
+      </section>
 
       <div id="ledger-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
 
-      <div tabindex="0" role="region" aria-labelledby="projects-heading" class="table-wrapper">
+      <div tabindex="0" role="region" aria-labelledby="ledger-heading" class="table-wrapper">
         <table id="projects-table">
           <caption class="visually-hidden">Academic projects registered on Hyperledger Fabric</caption>
           <thead>
             <tr>
-              <th>Project ID</th>
-              <th>Title</th>
-              <th>Student</th>
-              <th>Supervisor</th>
-              <th>Status</th>
-              <th>SHA-256 Digest</th>
-              <th>Actions</th>
+              <th scope="col">Project</th>
+              <th scope="col">Title</th>
+              <th scope="col">Student &amp; University</th>
+              <th scope="col">Supervisor</th>
+              <th scope="col">Status</th>
+              <th scope="col">SHA-256 Digest</th>
+              <th scope="col">Actions</th>
             </tr>
           </thead>
           <tbody id="projects-tbody">
             <tr>
-              <td colspan="7" class="empty-cell">Loading projects from ledger…</td>
+              <td colspan="7" class="empty-cell">Loading projects from <code>unilegacychannel</code>…</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </section>
 
-    <section class="card card-wide" aria-labelledby="transactions-heading">
-      <h2 id="transactions-heading">Project and consortium workflows</h2>
-      <p class="card-desc">Select an action and the identity authorized to perform it.</p>
-      <div class="form-group"><label for="workflow-action">Action</label><select id="workflow-action"></select></div>
-      <p id="workflow-help" class="hint"></p>
-      <form id="workflow-form">
-        <div id="workflow-fields"></div>
-        <button class="btn btn-primary" type="submit">Submit</button>
-      </form>
-      <pre id="workflow-result" class="workflow-result" role="status" aria-live="polite" hidden></pre>
-    </section>
+      <div class="ledger-lower-stack">
+        <section class="ruled-section" aria-labelledby="lifecycle-heading">
+          <div class="section-bar">
+            <div>
+              <h3 id="lifecycle-heading">Revisions, Provenance &amp; Retraction</h3>
+              <p class="panel-desc">Extend or link an existing project record. Select an operation below or click <strong>Manage</strong> on any row.</p>
+            </div>
+          </div>
 
-    <section class="card card-wide" aria-labelledby="events-heading">
-      <div class="section-header">
-        <div>
-          <h2 id="events-heading">4. Live Hyperledger Fabric Chaincode Events</h2>
-          <p class="card-desc">Real-time <code>ProjectRegistered</code> and <code>ProjectReviewed</code> events streamed from peer commits.</p>
-        </div>
-        <button type="button" class="btn btn-secondary" id="clear-events-btn">Clear Feed</button>
+          <div class="subtab-bar" role="group" aria-label="Project lifecycle operation">
+            <button type="button" class="subtab-btn active" data-lifecycle="revise" aria-pressed="true">Submit revision</button>
+            <button type="button" class="subtab-btn" data-lifecycle="version" aria-pressed="false">Inspect version</button>
+            <button type="button" class="subtab-btn" data-lifecycle="consent" aria-pressed="false">Link consent</button>
+            <button type="button" class="subtab-btn" data-lifecycle="link" aria-pressed="false">Link projects</button>
+            <button type="button" class="subtab-btn" data-lifecycle="retract" aria-pressed="false">Retract project</button>
+          </div>
+
+          <form id="lifecycle-form" class="compact-form" novalidate>
+            <p class="hint" id="lifecycle-help"></p>
+            <div id="lifecycle-fields" class="form-grid-2"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="lifecycle-submit-btn">Submit project revision</button>
+            </div>
+            <div id="lifecycle-result" class="result-card" role="status" aria-live="polite" hidden></div>
+          </form>
+        </section>
       </div>
-      <ul id="events-list" class="events-list" aria-live="polite">
-        <li class="event-empty">Waiting for committed chaincode events…</li>
-      </ul>
+    </section>
+
+    <!-- ==================== VIEW 2: VERIFY ==================== -->
+    <section id="view-verify" class="workspace-view" data-view-panel="verify" aria-labelledby="verify-heading" hidden>
+      <div class="view-toolbar">
+        <div>
+          <h2 id="verify-heading">Off-Chain Hash Integrity Verifier</h2>
+          <p class="view-lead">Compute the SHA-256 digest of a file or payload and compare it directly against the immutable on-chain <code>projectHash</code>.</p>
+        </div>
+      </div>
+
+      <div class="split-desk">
+        <form id="verify-form" class="ruled-section" novalidate>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="ver-project-id">Project ID <span class="req" aria-hidden="true">*</span></label>
+              <input
+                type="text"
+                id="ver-project-id"
+                name="projectId"
+                list="project-id-list"
+                required
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Choose or type Project ID"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="ver-version">Version (Optional)</label>
+              <input
+                type="number"
+                id="ver-version"
+                name="version"
+                min="1"
+                step="1"
+                placeholder="Latest"
+              >
+              <span class="hint">Leave blank for latest, or enter a historical version number.</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="ver-file">Upload File to Verify</label>
+            <input type="file" id="ver-file" name="file">
+          </div>
+
+          <div class="form-group">
+            <label for="ver-text">Or Test Raw Text Content (Tamper Check)</label>
+            <textarea
+              id="ver-text"
+              name="fileContent"
+              rows="4"
+              placeholder="Paste text to test a tampered payload, or leave blank to verify the built-in sample report"
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="ver-submit-btn">Verify SHA-256 digest</button>
+            <button type="button" class="btn btn-secondary" id="ver-sample-btn">Reset to sample file</button>
+          </div>
+        </form>
+
+        <aside class="seal-panel" aria-labelledby="seal-heading" aria-live="polite">
+          <h3 id="seal-heading">Verification Seal</h3>
+          <div id="verify-seal" class="seal-box" data-state="idle">
+            <p class="seal-status-title">No file checked yet</p>
+            <p class="seal-status-desc">Select a project and run a verification to compare computed and on-chain SHA-256 digests side by side.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: CONTRIBUTIONS ==================== -->
+    <section id="view-contributions" class="workspace-view" data-view-panel="contributions" aria-labelledby="contributions-heading" hidden>
+      <div class="view-toolbar">
+        <div>
+          <h2 id="contributions-heading">Student Contributions</h2>
+          <p class="view-lead">Register evidence against an approved project version, evaluate claimed skills as the assigned supervisor, and record institutional endorsement.</p>
+        </div>
+      </div>
+
+      <div class="split-desk">
+        <div class="ruled-section">
+          <div class="subtab-bar" role="group" aria-label="Contribution action">
+            <button type="button" class="subtab-btn active" data-contrib="register" aria-pressed="true">Register evidence</button>
+            <button type="button" class="subtab-btn" data-contrib="evaluate" aria-pressed="false">Evaluate skills</button>
+            <button type="button" class="subtab-btn" data-contrib="endorse" aria-pressed="false">Endorse (University)</button>
+          </div>
+
+          <form id="contrib-form" class="compact-form" novalidate>
+            <p class="hint" id="contrib-help"></p>
+            <div id="contrib-fields" class="form-grid-2"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="contrib-submit-btn">Register contribution</button>
+            </div>
+            <div id="contrib-result" class="result-card" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+
+        <div class="ruled-section">
+          <h3>Inspect Contribution Record</h3>
+          <p class="panel-desc">Query <code>ContributionContract:GetContribution</code> by ID.</p>
+          <form id="contrib-lookup-form" class="compact-form" novalidate>
+            <div class="form-group">
+              <label for="contrib-lookup-id">Contribution ID <span class="req" aria-hidden="true">*</span></label>
+              <div class="input-with-btn">
+                <input type="text" id="contrib-lookup-id" name="contributionId" required placeholder="e.g. CONTRIB-2026-001" autocomplete="off">
+                <button type="submit" class="btn btn-secondary" id="contrib-lookup-btn">Look up</button>
+              </div>
+            </div>
+          </form>
+          <div id="contrib-lookup-result" class="result-card" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: CREDENTIALS ==================== -->
+    <section id="view-credentials" class="workspace-view" data-view-panel="credentials" aria-labelledby="credentials-heading" hidden>
+      <div class="view-toolbar">
+        <div>
+          <h2 id="credentials-heading">Verified Skill Credentials</h2>
+          <p class="view-lead">Verify employer-facing skill credentials against endorsed contributions, or issue and revoke credentials as an authorized university.</p>
+        </div>
+      </div>
+
+      <div class="split-desk">
+        <div class="ruled-section">
+          <h3>Verify Credential</h3>
+          <p class="panel-desc">Check issuer, verified skill, backing contribution provenance, and revocation status.</p>
+          <form id="cred-verify-form" class="compact-form" novalidate>
+            <div class="form-group">
+              <label for="cred-verify-id">Credential ID <span class="req" aria-hidden="true">*</span></label>
+              <div class="input-with-btn">
+                <input type="text" id="cred-verify-id" name="credentialId" required placeholder="e.g. CRED-2026-001" autocomplete="off">
+                <button type="submit" class="btn btn-primary" id="cred-verify-btn">Verify credential</button>
+              </div>
+            </div>
+          </form>
+          <div id="cred-verify-result" class="result-card" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <div class="ruled-section">
+          <div class="subtab-bar" role="group" aria-label="Credential management action">
+            <button type="button" class="subtab-btn active" data-cred="issue" aria-pressed="true">Issue credential</button>
+            <button type="button" class="subtab-btn" data-cred="revoke" aria-pressed="false">Revoke credential</button>
+          </div>
+
+          <form id="cred-manage-form" class="compact-form" novalidate>
+            <p class="hint" id="cred-manage-help"></p>
+            <div id="cred-manage-fields" class="form-grid-2"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="cred-manage-submit-btn">Issue credential</button>
+            </div>
+            <div id="cred-manage-result" class="result-card" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: GOVERNANCE ==================== -->
+    <section id="view-governance" class="workspace-view" data-view-panel="governance" aria-labelledby="governance-heading" hidden>
+      <div class="view-toolbar">
+        <div>
+          <h2 id="governance-heading">Consortium Governance</h2>
+          <p class="view-lead">Shared university membership and policy voting (one vote per member university via <code>GovernanceContract</code>).</p>
+        </div>
+      </div>
+
+      <section class="members-bar" aria-labelledby="members-heading">
+        <div class="members-bar-left">
+          <h3 id="members-heading">Active Member Universities</h3>
+          <div id="members-list" class="members-grid" aria-live="polite">
+            <span class="hint">Loading consortium members…</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="refresh-members-btn">Refresh members</button>
+      </section>
+
+      <div id="gov-role-notice" class="role-notice" role="note" hidden></div>
+
+      <div class="split-desk">
+        <div class="ruled-section">
+          <div class="subtab-bar" role="group" aria-label="Governance action">
+            <button type="button" class="subtab-btn active" data-gov="propose" aria-pressed="true">Create proposal</button>
+            <button type="button" class="subtab-btn" data-gov="vote" aria-pressed="false">Cast vote</button>
+          </div>
+
+          <form id="gov-form" class="compact-form" novalidate>
+            <p class="hint" id="gov-help"></p>
+            <div id="gov-fields" class="form-grid-2"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="gov-submit-btn">Create governance proposal</button>
+            </div>
+            <div id="gov-result" class="result-card" role="status" aria-live="polite" hidden></div>
+          </form>
+        </div>
+
+        <div class="ruled-section">
+          <h3>Inspect Proposal</h3>
+          <p class="panel-desc">Query proposal quorum, vote tally, and decision status.</p>
+          <form id="gov-lookup-form" class="compact-form" novalidate>
+            <div class="form-group">
+              <label for="gov-lookup-id">Proposal ID <span class="req" aria-hidden="true">*</span></label>
+              <div class="input-with-btn">
+                <input type="text" id="gov-lookup-id" name="proposalId" required placeholder="e.g. PROP-2026-001" autocomplete="off">
+                <button type="submit" class="btn btn-secondary" id="gov-lookup-btn">Inspect proposal</button>
+              </div>
+            </div>
+          </form>
+          <div id="gov-lookup-result" class="result-card" role="status" aria-live="polite" hidden></div>
+        </div>
+      </div>
     </section>
   </main>
 
+  <datalist id="project-id-list"></datalist>
+
+  <!-- Audit History Dialog -->
   <dialog id="history-dialog" aria-labelledby="history-dialog-title" closedby="any">
     <div class="dialog-header">
-      <h1 id="history-dialog-title">Immutable Ledger History</h1>
-      <button type="button" class="btn btn-secondary" id="close-history-btn">Close</button>
+      <h2 id="history-dialog-title">Immutable Ledger History</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="close-history-btn">Close</button>
     </div>
-    <p id="history-dialog-subtitle" class="card-desc"></p>
+    <p id="history-dialog-subtitle" class="panel-desc"></p>
     <div id="history-dialog-body" class="history-list"></div>
+  </dialog>
+
+  <!-- Confirmation Dialog for Irreversible On-Chain Actions -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-message">
+    <div class="dialog-header">
+      <h2 id="confirm-dialog-title">Confirm on-chain action</h2>
+      <button type="button" class="btn btn-ghost btn-sm" id="confirm-cancel-x" aria-label="Close confirmation dialog">Close</button>
+    </div>
+    <p id="confirm-dialog-message" class="confirm-message"></p>
+    <div class="confirm-meta" id="confirm-dialog-meta"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+      <button type="button" class="btn btn-danger" id="confirm-proceed-btn">Confirm action</button>
+    </div>
   </dialog>
 </body>
 </html>
