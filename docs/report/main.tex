@@ -1,0 +1,543 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=1.9cm,bottom=1.9cm,left=1.9cm,right=1.9cm,headheight=18pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\sloppy
+
+% Brand palette (Archival Spruce & Consortium Teal)
+\definecolor{SpruceInk}{HTML}{06242D}
+\definecolor{ConsortiumTeal}{HTML}{0B6B78}
+\definecolor{SlateMuted}{HTML}{4B626A}
+\definecolor{RuleGray}{HTML}{C8D6D8}
+\definecolor{PartBg}{HTML}{EEF4F5}
+
+\graphicspath{{assets/}}
+
+% Inline Phase/Part banner (replaces wasted full-page part dividers)
+\newcommand{\phasebanner}[2]{%
+  \vspace{10pt}%
+  \noindent\colorbox{PartBg}{%
+    \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+      \vspace{4pt}%
+      {\small\bfseries\color{ConsortiumTeal}\MakeUppercase{#1}}\quad
+      {\large\bfseries\color{SpruceInk}#2}%
+      \vspace{4pt}%
+    }%
+  }%
+  \addcontentsline{toc}{part}{#1 --- #2}%
+  \vspace{6pt}\par%
+}
+
+% Compact, ruled section hierarchy (no forced page breaks)
+\titleformat{\section}
+  {\normalfont\large\bfseries\color{SpruceInk}}
+  {\thesection}{0.65em}{}[\vspace{2pt}{\color{SpruceInk}\titlerule[0.5pt]}]
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\titleformat{\subsection}
+  {\normalfont\normalsize\bfseries\color{ConsortiumTeal}}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\titleformat{\subsubsection}
+  {\normalfont\small\bfseries\color{SpruceInk}}
+  {\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt}{2pt}
+
+% Running headers & footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{SlateMuted}UniLegacyLedger}
+\fancyhead[R]{\footnotesize\color{SlateMuted}Technical Report}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{SpruceInk}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[L]{\footnotesize\textbf{Blockchain Development}}
+\fancyfoot[C]{\footnotesize\thepage}
+\fancyfoot[R]{\footnotesize\color{SlateMuted}Academic Year 2026--2027}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{SpruceInk}\leaders\hrule height \footrulewidth\hfill}}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[L]{\footnotesize\textbf{Blockchain Development}}
+  \fancyfoot[C]{\footnotesize\thepage}
+  \fancyfoot[R]{\footnotesize\color{SlateMuted}Academic Year 2026--2027}
+  \renewcommand{\footrulewidth}{0.4pt}
+  \renewcommand{\footrule}{\hbox to\headwidth{\color{SpruceInk}\leaders\hrule height \footrulewidth\hfill}}
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist{leftmargin=1.4em,itemsep=1.5pt,topsep=2pt,parsep=0pt}
+\renewcommand{\arraystretch}{1.12}
+
+\begin{document}
+
+% =====================================================================
+% COVER PAGE
+% =====================================================================
+\begin{titlepage}
+  \begin{minipage}[c]{0.48\textwidth}
+    \includegraphics[height=2.3cm]{tbs_logo.png}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.48\textwidth}
+    \raggedleft
+    \includegraphics[height=2.3cm]{utunis_logo.png}
+  \end{minipage}
+
+  \vspace{1.6cm}
+  {\color{SpruceInk}\rule{\textwidth}{1.2pt}}
+  \vspace{0.55cm}
+
+  \begin{center}
+    {\Large\color{SlateMuted} Blockchain Development (IT440)}\\[0.45cm]
+    {\Huge\bfseries\color{SpruceInk} UniLegacyLedger}\\[0.35cm]
+    {\LARGE\color{ConsortiumTeal} Technical Design, Development and Evaluation Report}
+  \end{center}
+
+  \vspace{0.45cm}
+  {\color{SpruceInk}\rule{\textwidth}{1.2pt}}
+
+  \vspace{1.1cm}
+  \begin{center}
+    \includegraphics[width=3.3cm]{unilegacy_logo.jpg}\\[0.25cm]
+    {\large\bfseries\color{SpruceInk} UniLegacy\color{ConsortiumTeal}Ledger}
+  \end{center}
+
+  \vspace{0.85cm}
+  \begin{center}
+    {\large\color{SlateMuted} A permissioned university consortium blockchain for}\\[0.2cm]
+    {\large\bfseries\color{SpruceInk} Academic Knowledge Provenance and Skill Verification}
+  \end{center}
+
+  \vspace{1.6cm}
+  \begin{minipage}[t]{0.48\textwidth}
+    {\bfseries\color{SpruceInk} Professor}\\
+    Prof.\ Mariem Thaalbi\\[0.55cm]
+    {\bfseries\color{SpruceInk} Subject}\\
+    Blockchain Development (IT440)
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \raggedleft
+    {\bfseries\color{SpruceInk} Project Team}\\
+    Louey Dridi\\
+    Mohamed Belgacem\\
+    Dhia Edin Chedli
+  \end{minipage}
+
+  \vfill
+  \begin{center}
+    {\large\textbf{Academic Year:} 2026--2027}\\[0.2cm]
+    {\small\color{SlateMuted} University of Tunis \quad|\quad Tunis Business School}
+  \end{center}
+\end{titlepage}
+
+% =====================================================================
+% FRONT MATTER: ABSTRACT + COMPACT TOC ON ONE PAGE
+% =====================================================================
+\pagenumbering{roman}
+\thispagestyle{plain}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+This report presents the design, complete implementation, and empirical evaluation of \textbf{UniLegacyLedger}, a permissioned consortium blockchain connecting independent universities to preserve academic project knowledge, verify cross-institution provenance, attest students' practical skills through credentials backed by evaluated contributions, and coordinate consortium governance.
+
+The business network comprises universities, academic supervisors, students, researchers, employers, and auditors interacting over a shared Hyperledger Fabric ledger. The solution defines two core business assets---\textit{Academic Project} and \textit{Contribution}---and implements all four logical smart contracts (\textit{Project Management}, \textit{Contribution Management}, \textit{Skill Credential}, and \textit{Consortium Governance}) in one modular Go chaincode coordinated by shared X.509 certificate-based access control. Complete project files remain in off-chain storage; the ledger records only verification metadata, cryptographic SHA-256 hashes, version references, and institutional approval states.
+
+Hyperledger Fabric (\texttt{v2.5.16}) with Fabric CA (\texttt{v1.5.17}) was selected following a comparative study against Ethereum and Hedera. Beyond the minimum single-scenario requirement, the delivered prototype deploys all four contracts on a two-university test network (\texttt{Org1MSP} and \texttt{Org2MSP}) with eight enrolled X.509 identities, a Node.js Fabric Gateway REST API, content-addressed off-chain SHA-256 verification, and an archival five-workspace Web Workbench. Automated verification confirms 100\% pass rates across Go chaincode unit tests (78.8\% statement coverage), Node.js API/storage tests (4/4), core acceptance scenarios (\texttt{T1--T8}, 8/8), extended consortium workflows (5/5), and 5-iteration latency benchmarks.
+
+\vspace{6pt}
+{\footnotesize
+\renewcommand{\contentsname}{Contents}
+\setcounter{tocdepth}{1}
+\tableofcontents
+}
+\clearpage
+
+% =====================================================================
+% SECTION 1: INTRODUCTION
+% =====================================================================
+\pagenumbering{arabic}
+
+\section{Introduction}
+
+\subsection{Background, Problem Analysis, and Statement}
+Universities generate substantial academic knowledge through student projects, research, and collaborative work. Because deliverables typically reside in isolated institutional repositories, preservation, discovery, and cross-university reuse degrade rapidly once cohorts graduate. Furthermore, collaborative projects rarely provide verifiable evidence of individual contributions, leaving employers unable to confirm whether a student's claimed technical skills were institutionally evaluated.
+
+\textbf{Problem Statement:} Independent universities lack a common, tamper-evident mechanism to preserve academic project knowledge, trace cross-institutional provenance, verify individual student contributions, and validate practical skills while allowing each university to retain full autonomy over its own repositories and review procedures.
+
+\subsection{Vision, Objectives, and Solution Overview}
+UniLegacyLedger establishes a permissioned university consortium ledger that records institutional declarations and cryptographic proofs without storing full documents on-chain. Its specific objectives are to: (1) preserve academic project records, revisions, and audit history; (2) establish cross-university provenance links with explicit consent; (3) enable discovery and reuse of approved prior work; (4) record, evaluate, and endorse individual student contributions; (5) issue, verify, and revoke skill credentials backed by evaluated contributions; (6) enforce shared consortium governance; and (7) verify off-chain file integrity via SHA-256 hashing.
+
+The architecture rests on \textbf{two core assets} (\textit{Academic Project} and \textit{Contribution}), \textbf{four modular smart contracts} coordinated by shared X.509 certificate-based access control, \textbf{hybrid on-chain/off-chain storage}, and \textbf{Hyperledger Fabric} with a Node.js Gateway REST API and Web Workbench.
+
+\subsection{Scope, Boundaries, and Report Organization}
+Full reports, source code, datasets, and confidential grading notes remain off-chain. UniLegacyLedger does not replace institutional repositories or automatically judge academic quality; it cryptographically records and verifies institutional decisions. \textbf{Part I (\S2--\S6)} covers Phase 1 blockchain solution design, \textbf{Part II (\S7--\S8)} details framework selection, four-contract implementation, UI, and live test evidence, and \textbf{Part III (\S9--\S10)} presents KPI evaluation, limitations, conclusions, and references.
+
+% =====================================================================
+% PART I: PHASE 1 — BLOCKCHAIN SOLUTION DESIGN
+% =====================================================================
+\phasebanner{Part I}{Phase 1 --- Blockchain Solution Design}
+
+\section{Business Network and Participants}
+UniLegacyLedger connects independent universities over a shared permissioned ledger. Each university remains responsible for validating its own students' work and hosting its repositories, while authorized participants interact according to distinct roles (Table~\ref{tab:participants}).
+
+\begin{table}[H]
+  \centering
+  \caption{Business Network Participants and Responsibilities}
+  \label{tab:participants}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{3.2cm} Y}
+    \toprule
+    \textbf{Participant} & \textbf{Responsibilities} \\
+    \midrule
+    Universities & Manage institutional records, endorse evaluated contributions, issue/revoke credentials, administer provenance links/retractions, and vote in consortium governance. \\
+    Academic Supervisors & Review submitted projects, evaluate individual student contributions, and validate demonstrated skills. \\
+    Students & Register academic projects, submit revisions, log individual contributions with evidence, and share verified credentials. \\
+    Researchers & Discover approved academic projects, inspect audit histories, verify file hashes, and consult provenance (read-only). \\
+    Employers & Verify skill credentials explicitly shared by students, including issuer, backing contribution, and revocation status. \\
+    Auditors & Inspect authorized records and immutable transaction histories without modifying ledger state. \\
+    Consortium & Collective governance of member universities managing membership admission/removal, shared policies, and upgrades. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Blockchain Network Type}
+Three candidate deployment models were compared: \textbf{Public} (open participation, no institutional membership control or privacy), \textbf{Private} (controlled by a single organization, undermining peer university autonomy), and \textbf{Permissioned Consortium (Selected)}. A permissioned consortium satisfies three institutional requirements:
+\begin{itemize}
+  \item \textbf{Shared Governance:} One vote per member university---strict majority for routine policy proposals, and two-thirds supermajority (rounded up) for membership changes, fundamental policies, and network upgrades.
+  \item \textbf{Controlled Access:} Only Fabric CA-authenticated universities and enrolled roles can submit transactions.
+  \item \textbf{Institutional Autonomy:} Each university retains full control of its own repositories and academic review processes.
+\end{itemize}
+
+\section{Blockchain Assets and Hybrid Storage}
+UniLegacyLedger defines exactly two core business assets---\textbf{Academic Project} (Table~\ref{tab:project-asset}) and \textbf{Contribution} (Table~\ref{tab:contrib-asset}). Credentials and governance records are operational ledger records managed by their respective contracts.
+
+\begin{table}[H]
+  \centering
+  \caption{Academic Project Asset Attributes}
+  \label{tab:project-asset}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{3.2cm} L{2.1cm} Y}
+    \toprule
+    \textbf{Attribute} & \textbf{Type} & \textbf{Description} \\
+    \midrule
+    \texttt{projectId} / \texttt{version} & String / Int & Unique project identifier and monotonic revision number (prior versions archived immutably). \\
+    \texttt{studentId} / \texttt{title} & String & Originating student author and academic project title. \\
+    \texttt{projectUrl} / \texttt{Hash} & String & Content-addressed off-chain artifact URL (\texttt{offchain://...}) and 64-char SHA-256 digest. \\
+    \texttt{supervisorId} / \texttt{Univ.} & String & Assigned supervisor and originating university (resolved to \texttt{originMsp}). \\
+    \texttt{approvalStatus} & String & Lifecycle state: \texttt{Pending}, \texttt{Approved}, or \texttt{Rejected}. \\
+    \texttt{registeredAt} / \texttt{Appr.} & Timestamp & Deterministic ledger timestamps for registration and review decision. \\
+    \texttt{linkedProjectIds} & Array & Verified provenance links to prior academic projects (consent-gated cross-MSP). \\
+    \texttt{retractedAt} / \texttt{Reason} & Time / String & Authorized institutional retraction metadata preserving full ledger history. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Contribution Asset Attributes}
+  \label{tab:contrib-asset}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{3.2cm} L{2.1cm} Y}
+    \toprule
+    \textbf{Attribute} & \textbf{Type} & \textbf{Description} \\
+    \midrule
+    \texttt{contributionId} & String & Unique contribution identifier. \\
+    \texttt{projectId} / \texttt{version} & String / Int & Associated approved, non-retracted project identifier and version. \\
+    \texttt{studentId} / \texttt{Univ.} & String & Contributing student identity and responsible university MSP (\texttt{Org1MSP} / \texttt{Org2MSP}). \\
+    \texttt{description} & String & Summary of individual technical work performed. \\
+    \texttt{evidenceUrl} / \texttt{Hash} & String & Off-chain location and 64-char SHA-256 hash of supporting evidence. \\
+    \texttt{claimedSkills[]} & Array & Non-empty list of skills declared by the student. \\
+    \texttt{supervisorId} / \texttt{status} & String & Assigned evaluating supervisor and state (\texttt{Pending}, \texttt{Approved}, \texttt{Rejected}). \\
+    \texttt{verifiedSkills[]} & Array & Subset of claimed skills validated by the supervisor. \\
+    \texttt{endorsed} & Boolean & Institutional university endorsement flag required before credential issuance. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Hybrid On-Chain / Off-Chain Data Storage Split}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{2.5cm} Y Y}
+    \toprule
+    \textbf{Category} & \textbf{On-Chain (Hyperledger Fabric)} & \textbf{Off-Chain (Institutional Repository)} \\
+    \midrule
+    Project data & Identifiers, metadata, SHA-256 hashes, versions, approval status, provenance links, retraction metadata. & Full reports, source code archives, datasets, and deliverables. \\
+    Contribution data & Identifiers, evidence SHA-256 hashes, claimed/verified skills, evaluation and endorsement status. & Complete contribution artifacts and detailed grading notes. \\
+    Credentials & Credential ID, issuer MSP, backing contribution/project references, skill, revocation status. & Portable presentation packages shared with employers. \\
+    Governance & Member MSP roster, proposal definitions, ballots, quorum decisions. & Internal administrative minutes and legal agreements. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Smart Contract Design}
+All four logical smart contracts live inside one modular Go package (\texttt{package main}), sharing deterministic timestamps and storage helpers (\texttt{ledger.go}), input/skill validation (\texttt{validation.go}), and certificate-based RBAC (\texttt{access\_control.go}) that reads X.509 ECert attributes (\texttt{role}, \texttt{userId}, MSP ID) directly from Fabric CA certificates:
+\begin{itemize}
+  \item \textbf{Project Management Contract (\texttt{ProjectContract}):} Registration (\texttt{RegisterProject}), assigned-supervisor review (\texttt{ApproveProject}), versioned revisions with archived snapshots (\texttt{ReviseProject}, \texttt{GetProjectVersion}), immutable audit history (\texttt{GetProjectHistory}), cross-university provenance consent and linking (\texttt{ConsentProjectLink}, \texttt{LinkProjects}), and authorized retraction (\texttt{RetractProject}).
+  \item \textbf{Contribution Management Contract (\texttt{ContributionContract}):} Registers student evidence against an approved project version (\texttt{RegisterContribution}), restricts evaluation and verified-skill attestation to the assigned supervisor in the contributor's MSP (\texttt{EvaluateContribution}), and requires university endorsement (\texttt{EndorseContribution}).
+  \item \textbf{Skill Credential Contract (\texttt{CredentialContract}):} Issues skill credentials strictly against endorsed contributions and supervisor-verified skills (\texttt{IssueCredential}), supports read-only provenance verification (\texttt{VerifyCredential}), and enables permanent revocation by the issuing university (\texttt{RevokeCredential}).
+  \item \textbf{Consortium Governance Contract (\texttt{GovernanceContract}):} Maintains active member MSPs (\texttt{GetMembers}), creates proposals (\texttt{Propose}: \texttt{AddMember}, \texttt{RemoveMember}, \texttt{Policy}, \texttt{FundamentalPolicy}, \texttt{Upgrade}), enforces one vote per university per membership epoch (\texttt{Vote}), and applies decisions upon reaching majority or 2/3 quorum.
+\end{itemize}
+
+\section{Consensus, Authorization, and Trust Model}
+Hyperledger Fabric enforces an \textbf{Execute--Order--Validate} transaction pipeline: endorsing peers simulate chaincode and sign write sets, the Raft ordering service sequences transactions into blocks, and committing peers validate endorsement policies and MVCC consistency before updating world state. Invalid transactions never alter world state.
+
+\begin{table}[H]
+  \centering
+  \caption{Enforced Authorization Rules and Security Risk Mitigations}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{3.6cm} Y Y}
+    \toprule
+    \textbf{Domain / Risk} & \textbf{Enforced On-Chain Authority} & \textbf{Implemented Mitigation} \\
+    \midrule
+    Projects \& Revisions & Authenticated \texttt{student} in member MSP; revisions restricted to original author. & Duplicate ID rejection (HTTP 409) \& deterministic \texttt{GetTxTimestamp()}. \\
+    Project Review & Exact assigned \texttt{supervisor} matching \texttt{supervisorId} while \texttt{Pending}. & Endorsement rejection (403/409) for wrong supervisor or finalized status. \\
+    Contributions & Student registers on approved version; same-MSP supervisor evaluates; university endorses. & Verified skills must be a subset of claimed skills; cross-org calls denied. \\
+    Provenance \& Retraction & Target \texttt{universityAdmin} consents; source \texttt{universityAdmin} links or retracts. & Consent consumed atomically; retraction preserves full audit history. \\
+    Credentials & Issuing university (\texttt{university}) matching endorsed contribution MSP. & Instant revocation lookup (\texttt{VerifyCredential}) with provenance trace. \\
+    File Tampering / Uploads & Server-side and client-side SHA-256 verification against on-chain digest. & Path-traversal sandboxing, ID sanitization, and upload size cap (\texttt{MAX\_UPLOAD\_BYTES}). \\
+    Governance Takeover & Active member universities (\texttt{university}), one vote per MSP per epoch. & Duplicate votes rejected; membership changes invalidate stale-epoch proposals. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+% PART II: PHASE 2 — BLOCKCHAIN SOLUTION DEVELOPMENT
+% =====================================================================
+\phasebanner{Part II}{Phase 2 --- Blockchain Solution Development}
+
+\section{Framework Selection}
+Three frameworks were compared for an independent university consortium (Table~\ref{tab:frameworks}). \textbf{Hyperledger Fabric} was selected over Ethereum and Hedera because it combines X.509 institutional identity (MSPs), zero cryptocurrency/gas fees, channel-level privacy, Private Data Collections, and native organizational lifecycle approvals. \textbf{Go} was chosen for chaincode development as Fabric's native language, delivering strong typing, fast unit testing via \texttt{fabric-contract-api-go/v2}, and compact chaincode containers.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparative Study of Candidate Blockchain Frameworks}
+  \label{tab:frameworks}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{2.5cm} Y Y Y}
+    \toprule
+    \textbf{Criteria} & \textbf{Hyperledger Fabric (Selected)} & \textbf{Ethereum} & \textbf{Hedera} \\
+    \midrule
+    Network model & Permissioned consortium & Primarily public & Public / governed services \\
+    Identity & X.509 certificates \& MSPs & Pseudonymous wallet keys & Account-based identities \\
+    Smart contracts & Chaincode (Go, Node.js, Java) & Solidity (EVM) & Solidity-compatible \\
+    Privacy & Channels \& Private Data Collections & Public state by default & Public ledger by default \\
+    Governance & Member universities & Public protocol governance & Hedera Governing Council \\
+    Transaction fees & No public gas fees or native token & Volatile gas fees & Service transaction fees \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Implementation, Web Workbench, and Testing}
+
+\subsection{Implemented Architecture and Development Stack}
+Exceeding the initial single-scenario course minimum, the delivered codebase implements \textbf{all four contracts} in \texttt{chaincode/unilegacyledger/} (\texttt{main.go}, \texttt{access\_control.go}, \texttt{ledger.go}, \texttt{validation.go}, \texttt{project\_contract.go}, \texttt{project\_versions.go}, \texttt{project\_provenance.go}, \texttt{contribution\_contract.go}, \texttt{credential\_contract.go}, \texttt{governance\_contract.go}), deployed on Fabric \texttt{v2.5.16} with Fabric CA \texttt{v1.5.17} (\texttt{Org1MSP} = University A, \texttt{Org2MSP} = University B, Raft orderer, channel \texttt{unilegacychannel}, chaincode \texttt{unilegacyledger} v1.0). The application layer uses Node.js \texttt{v26.13.0}, \texttt{@hyperledger/fabric-gateway \^{}1.7.1}, Express \texttt{\^{}4.21.2} with strict \texttt{self} CSP headers, Multer \texttt{\^{}2.5.0}, content-addressed off-chain storage (\texttt{offchain://<projectId>/<sha256>/<file>}), and a zero-dependency Web Workbench at \texttt{http://localhost:3000/}.
+
+\begin{table}[H]
+  \centering
+  \caption{Enrolled Fabric CA Identities (\texttt{scripts/setup-network.sh})}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{2.8cm} L{1.6cm} L{2.6cm} Y}
+    \toprule
+    \textbf{Identity} & \textbf{MSP} & \textbf{ECert Role} & \textbf{Authorized Operations} \\
+    \midrule
+    \texttt{student1} & \texttt{Org1MSP} & \texttt{student} & Register projects, submit revisions, register contributions. \\
+    \texttt{sup1} / \texttt{sup2} & \texttt{Org1} / \texttt{Org2} & \texttt{supervisor} & Approve/reject assigned projects; evaluate same-MSP contributions. \\
+    \texttt{researcher1} & \texttt{Org1MSP} & \texttt{researcher} & Read-only project/history queries, SHA-256 \& credential verification. \\
+    \texttt{university1} / \texttt{2} & \texttt{Org1} / \texttt{Org2} & \texttt{university} & Endorse same-MSP contributions, issue/revoke credentials, governance voting. \\
+    \texttt{universityAdmin1/2} & \texttt{Org1} / \texttt{Org2} & \texttt{universityAdmin} & Cross-university link consents, provenance links, and project retractions. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{REST API Endpoints and Mapped Fabric Transactions}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{L{1.4cm} L{5.4cm} Y}
+    \toprule
+    \textbf{Method} & \textbf{REST Route} & \textbf{Hyperledger Fabric Transaction} \\
+    \midrule
+    \texttt{POST} & \texttt{/projects} & \texttt{RegisterProject} (stores artifact off-chain, computes SHA-256) \\
+    \texttt{POST} & \texttt{/projects/:id/approve} & \texttt{ApproveProject} (\texttt{Approved} / \texttt{Rejected}) \\
+    \texttt{GET} & \texttt{/projects}, \texttt{/projects/:id}, \texttt{/:id/history} & \texttt{GetAllProjects}, \texttt{GetProject}, \texttt{GetProjectHistory} \\
+    \texttt{POST} & \texttt{/projects/:id/verify}, \texttt{/:id/versions/:v/verify} & \texttt{GetProject} / \texttt{GetProjectVersion} + SHA-256 check (T8) \\
+    \texttt{POST/GET} & \texttt{/projects/:id/revisions}, \texttt{/:id/versions/:v} & \texttt{ReviseProject}, \texttt{GetProjectVersion} \\
+    \texttt{POST} & \texttt{/projects/:id/link-consents}, \texttt{/links}, \texttt{/retract} & \texttt{ConsentProjectLink}, \texttt{LinkProjects}, \texttt{RetractProject} \\
+    \texttt{POST/GET} & \texttt{/contributions}, \texttt{/:id}, \texttt{/:id/evaluate}, \texttt{/:id/endorse} & \texttt{ContributionContract:Register/Get/Evaluate/EndorseContribution} \\
+    \texttt{POST/GET} & \texttt{/credentials}, \texttt{/:id/verify}, \texttt{/:id/revoke} & \texttt{CredentialContract:Issue/Verify/RevokeCredential} \\
+    \texttt{POST/GET} & \texttt{/governance/proposals}, \texttt{/:id/votes}, \texttt{/members} & \texttt{GovernanceContract:Propose}, \texttt{Vote}, \texttt{GetProposal}, \texttt{GetMembers} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Archival Web Workbench UI}
+The portal (\texttt{application/public/}) delivers five URL-backed workspaces---\textbf{Projects Ledger} (\texttt{\#ledger}), \textbf{Hash Verifier} (\texttt{\#verify}), \textbf{Contributions} (\texttt{\#contributions}), \textbf{Credentials} (\texttt{\#credentials}), and \textbf{Governance} (\texttt{\#governance})---styled in the brand's archival spruce (\texttt{\#06242D}) and consortium teal (\texttt{\#0B6B78}) palette with Light/Dark themes and a custom geometric open-folio-and-cube SVG mark. Key features include an accessible \textbf{Fabric Identity} dropdown listing all 8 identities with per-role \texttt{i} responsibility tooltips, one-click copyable SHA-256 digests and transaction IDs, structured verification seals, and native \texttt{<dialog>} confirmation guards on irreversible writes (\textit{Reject}, \textit{Retract}, \textit{Revoke}).
+
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.84\textwidth]{ui_ledger_identity.png}}
+  \vspace{-4pt}
+  \caption{Web Workbench (\texttt{\#ledger}, Light Theme): committed projects table, copyable SHA-256 digests, and Fabric Identity dropdown with per-role responsibility tooltip.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    \fbox{\includegraphics[width=0.96\linewidth]{ui_dark_mode.png}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[t]{0.47\textwidth}
+    \centering
+    \fbox{\includegraphics[width=0.96\linewidth]{ui_history_dialog.png}}
+  \end{minipage}
+  \vspace{-4pt}
+  \caption{Left: Deep archival spruce Dark Theme. Right: Immutable Ledger History \texttt{<dialog>} showing committed transitions with copyable transaction IDs and SHA-256 hashes.}
+\end{figure}
+
+\subsection{Testing and Live Verification Results}
+All automated test suites were executed on \textbf{2026-12-04} against the live two-university network (\texttt{unilegacychannel}):
+\begin{itemize}
+  \item \textbf{Go Chaincode Unit Tests (\texttt{go test -v -cover ./...}):} \textbf{10/10 suites PASS} in \texttt{0.385\,s}, \textbf{78.8\% statement coverage} across all four contracts, ECert RBAC edge cases, version preservation, provenance consent/retraction, and Fabric serialization.
+  \item \textbf{Node.js API \& Off-Chain Storage (\texttt{npm test}):} \textbf{4/4 PASS} in \texttt{2.28\,s} (security headers/CSP, route argument forwarding, T8 SHA-256 matching/tampered checks, and path-traversal blocking).
+  \item \textbf{Core Acceptance Tests \texttt{T1--T8} (\texttt{node tests/scenario\_tests.mjs}):} \textbf{8/8 PASS (100\%)} on live project \texttt{PROJ-2026-1796390187333} (Table~\ref{tab:t1t8}).
+  \item \textbf{Extended Consortium Scenarios (\texttt{bun tests/consortium\_scenarios.ts}):} \textbf{5/5 PASS (100\%)} verifying (1) versioned revisions preserving \texttt{v1} integrity, (2) contribution evaluation/endorsement and HTTP 403 denials, (3) credential issuance, provenance verification, and revocation, (4) governance quorum and duplicate-vote rejection, and (5) retraction preserving all four committed history transitions.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Live Execution Evidence for Core Acceptance Tests \texttt{T1--T8} (2026-12-04)}
+  \label{tab:t1t8}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{L{0.55cm} L{2.4cm} L{1.75cm} L{0.8cm} Y L{1.5cm} L{0.9cm}}
+    \toprule
+    \textbf{ID} & \textbf{Action} & \textbf{Actor} & \textbf{HTTP} & \textbf{Observed Outcome \& Ledger Evidence} & \textbf{Latency} & \textbf{Result} \\
+    \midrule
+    \textbf{T1} & Register valid project & \texttt{student1} & 201 & Created \texttt{Pending}; block \texttt{12}, \texttt{txId: c115e150c44e...eaec5d}. & 3980.05\,ms & \textbf{PASS} \\
+    \textbf{T2} & Register duplicate ID & \texttt{student1} & 409 & Rejected during endorsement: \textit{already exists}. & 245.55\,ms & \textbf{PASS} \\
+    \textbf{T3} & Unauthorized register & \texttt{researcher1} & 403 & Denied: \textit{role 'student' required, caller has 'researcher'}. & 294.51\,ms & \textbf{PASS} \\
+    \textbf{T4} & Approve (assigned) & \texttt{sup1} & 200 & Updated \texttt{Approved}; block \texttt{13}, \texttt{txId: 0297ed71490f...19599}. & 3642.03\,ms & \textbf{PASS} \\
+    \textbf{T5} & Approve (other sup.) & \texttt{sup2} & 403 & Denied: \textit{supervisor 'sup2' not assigned (assigned: 'sup1')}. & 614.34\,ms & \textbf{PASS} \\
+    \textbf{T6} & Approve non-Pending & \texttt{sup1} & 409 & Rejected: \textit{current status is 'Approved', expected 'Pending'}. & 267.32\,ms & \textbf{PASS} \\
+    \textbf{T7} & Query metadata & \texttt{researcher1} & 200 & Returned full world-state JSON (\texttt{v1}, \texttt{Org1MSP}, \texttt{Approved}). & 183.04\,ms & \textbf{PASS} \\
+    \textbf{T8} & Verify SHA-256 hash & \texttt{researcher1} & 200 & Original \texttt{8196c594...d281}: \texttt{true}; tampered \texttt{7b8461c0...b9d6}: \texttt{false}. & --- & \textbf{PASS} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =====================================================================
+% PART III: PHASE 3 — BLOCKCHAIN EVALUATION
+% =====================================================================
+\phasebanner{Part III}{Phase 3 --- Blockchain Evaluation}
+
+\section{Evaluation}
+
+\subsection{Key Performance Indicators}
+Eight KPIs were measured across the automated suites and a 5-iteration live benchmark (\texttt{node tests/kpi\_benchmark.mjs}, Table~\ref{tab:kpis}).
+
+\begin{table}[H]
+  \centering
+  \caption{Measured Phase 3 Key Performance Indicators (Fabric v2.5.16, 2026-12-04)}
+  \label{tab:kpis}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{L{4.0cm} L{3.1cm} L{1.8cm} Y}
+    \toprule
+    \textbf{KPI} & \textbf{Measured Value} & \textbf{Target} & \textbf{Interpretation} \\
+    \midrule
+    Core Acceptance Pass Rate (\texttt{T1--T8}) & \textbf{100\% (8/8)} & 100\% & All lifecycle, query, RBAC, and hash checks passed. \\
+    Consortium Workflow Pass Rate & \textbf{100\% (5/5)} & 100\% & All four smart contracts passed live end-to-end tests. \\
+    Authorization Rejection Accuracy & \textbf{100\%} & 100\% & Every unauthorized role, supervisor, MSP, and duplicate vote rejected. \\
+    SHA-256 Integrity Accuracy & \textbf{100\%} & 100\% & Original files verified (\texttt{true}); tampered bytes rejected (\texttt{false}). \\
+    Go Chaincode Statement Coverage & \textbf{78.8\%} & $\ge$ 70\% & 10 Go test suites covering all four contracts in 0.385\,s. \\
+    \texttt{RegisterProject} Commit Latency & \textbf{Avg 2765.12\,ms} (2654--2859) & $<$ 5000\,ms & Dominated by Raft \texttt{BatchTimeout} (2.0\,s) + endorsement/commit. \\
+    \texttt{ApproveProject} Commit Latency & \textbf{Avg 2786.17\,ms} (2606--3115) & $<$ 5000\,ms & Consistent $\approx$2.79\,s across endorsement, ordering, and commit. \\
+    \texttt{GetProject} Read Latency & \textbf{Avg 69.10\,ms} (56.5--77.7) & $<$ 200\,ms & Single-peer evaluation bypassing ordering overhead. \\
+    \texttt{VerifyHash} End-to-End Latency & \textbf{Avg 78.01\,ms} (62.5--102.5) & $<$ 500\,ms & Combines ledger query and local SHA-256 computation. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Methodology and Results Analysis}
+Evaluation combined four layers: deterministic Go unit tests with mock stubs and X.509 certificate attributes, Node.js API/storage security tests, live gRPC+TLS integration suites (\texttt{scenario\_tests.mjs} and \texttt{consortium\_scenarios.ts}), and 5-iteration latency benchmarking (\texttt{kpi\_benchmark.mjs}).
+\begin{itemize}
+  \item \textbf{Write vs.\ Read Asymmetry:} Write commits average 2.77--2.79\,s because Fabric's default Raft ordering \texttt{BatchTimeout} waits 2.0\,s before cutting a block. Read queries (\texttt{GetProject}: 69.1\,ms; \texttt{VerifyHash}: 78.0\,ms) evaluate on a single peer without ordering, delivering sub-100\,ms interactive performance.
+  \item \textbf{Fast Endorsement-Stage Rejections:} Invalid or unauthorized calls (\texttt{T2}, \texttt{T3}, \texttt{T5}, \texttt{T6}) fail during peer simulation in 245--614\,ms without ordering or committing invalid transactions into blocks.
+  \item \textbf{UI \& Accessibility Audit:} Verified across 375px--1920px viewports plus 200\% zoom in Light and Dark themes with 0 console errors, 0px horizontal overflow, full keyboard focus rings, and confirmation guards on irreversible writes.
+\end{itemize}
+
+\subsection{Limitations}
+\begin{enumerate}
+  \item \textbf{Development Identity Header:} The REST API uses \texttt{x-actor-id} for multi-role demo switching; production deployment requires university SSO (OIDC/SAML) or mutual TLS bound to hardware-protected Fabric wallet keys.
+  \item \textbf{Single-Host Test Network \& LevelDB:} Running on local \texttt{test-network} with LevelDB limits listing to key-range scans; production deployments require multi-host peers and CouchDB for indexed rich queries.
+  \item \textbf{Local Off-Chain Storage:} Deliverables currently reside in local \texttt{offchain-repo/}; production deployments should integrate replicated object storage (S3/MinIO) or institutional IPFS nodes.
+  \item \textbf{Private Data Collections (PDCs):} Confidential grading rubrics remain off-chain; Fabric PDCs are designed in Phase 1 but not yet enabled in chaincode collections.
+  \item \textbf{Concurrency Benchmarking:} The 5-iteration benchmark measures sequential single-client latency rather than sustained multi-client TPS (e.g., via Hyperledger Caliper).
+\end{enumerate}
+
+\section{Conclusion}
+
+\subsection{Summary and Achievement of Objectives}
+UniLegacyLedger demonstrates that a permissioned Hyperledger Fabric consortium preserves academic project provenance and enables verifiable student skill credentials without sacrificing institutional autonomy. All four smart contracts (\textit{Project}, \textit{Contribution}, \textit{Credential}, and \textit{Governance}) are implemented in modular Go, deployed across \texttt{Org1MSP} and \texttt{Org2MSP} with eight enrolled X.509 identities, exposed through a secured REST API and five-workspace archival Web Workbench, and verified with 100\% passing unit, scenario, consortium, and benchmark suites.
+
+\subsection{Future Development Directions}
+Key next steps toward production deployment include: (1) replacing \texttt{x-actor-id} with federated university OIDC/SSO and HSM wallet custody; (2) enabling CouchDB rich queries and Fabric Private Data Collections for confidential review notes; (3) migrating off-chain artifacts to institutional S3/IPFS clusters while preserving the SHA-256 contract; and (4) exporting credentials as W3C Verifiable Credentials (JSON-LD/QR) alongside Hyperledger Caliper throughput testing.
+
+% =====================================================================
+% REFERENCES (INLINE, NO FORCED BLANK PAGE)
+% =====================================================================
+\vspace{6pt}
+\begin{thebibliography}{8}
+\addcontentsline{toc}{section}{References}
+\footnotesize
+\setlength{\itemsep}{2pt}
+
+\bibitem{androulaki2018fabric}
+E.~Androulaki \textit{et al.}, ``Hyperledger Fabric: A Distributed Operating System for Permissioned Blockchains,'' \textit{Proc.\ 13th EuroSys Conf.\ (EuroSys '18)}, Porto, Portugal, 2018, pp.~1--15.
+
+\bibitem{fabricdocs}
+Hyperledger Foundation, \textit{Hyperledger Fabric Documentation (Release 2.5 LTS)}, \url{https://hyperledger-fabric.readthedocs.io/en/release-2.5/}.
+
+\bibitem{fabricgateway}
+Hyperledger Foundation, \textit{Hyperledger Fabric Gateway Client API for Node.js}, \url{https://hyperledger.github.io/fabric-gateway/}.
+
+\bibitem{fabricca}
+Hyperledger Foundation, \textit{Hyperledger Fabric CA User's Guide (Release 1.5)}, \url{https://hyperledger-fabric-ca.readthedocs.io/en/release-1.5/}.
+
+\bibitem{fabriccontractgo}
+Hyperledger Foundation, \textit{Fabric Contract API for Go (\texttt{fabric-contract-api-go/v2})}, \url{https://github.com/hyperledger/fabric-contract-api-go}.
+
+\bibitem{nistsha256}
+NIST, \textit{Secure Hash Standard (SHS)}, Federal Information Processing Standards Publication (FIPS PUB 180-4), 2015.
+
+\bibitem{w3cvc}
+W3C, \textit{Verifiable Credentials Data Model v2.0}, W3C Recommendation, \url{https://www.w3.org/TR/vc-data-model-2.0/}.
+
+\bibitem{grech2017blockchain}
+A.~Grech and A.~F.~Camilleri, \textit{Blockchain in Education}, EUR 28778 EN, Joint Research Centre, European Commission, 2017.
+
+\end{thebibliography}
+
+\end{document}
