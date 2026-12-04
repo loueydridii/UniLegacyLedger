@@ -22,6 +22,11 @@ test('GET /health returns service status and security headers', async () => {
     assert.equal(uiRes.status, 200);
     const html = await uiRes.text();
     assert.ok(html.includes('UniLegacyLedger'));
+    assert.ok(html.includes('/unilegacy_logo.png'));
+
+    const logoRes = await fetch(`http://127.0.0.1:${port}/unilegacy_logo.png`);
+    assert.equal(logoRes.status, 200);
+    assert.ok(logoRes.headers.get('content-type')?.includes('image/png'));
   } finally {
     server.close();
   }
