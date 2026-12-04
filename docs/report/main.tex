@@ -118,7 +118,7 @@
 
   \vspace{1.1cm}
   \begin{center}
-    \includegraphics[width=3.3cm]{unilegacy_logo.jpg}\\[0.25cm]
+    \includegraphics[width=3.8cm]{unilegacy_logo.png}\\[0.25cm]
     {\large\bfseries\color{SpruceInk} UniLegacy\color{ConsortiumTeal}Ledger}
   \end{center}
 
@@ -394,7 +394,7 @@ Exceeding the initial single-scenario course minimum, the delivered codebase imp
 \end{table}
 
 \subsection{Archival Web Workbench UI}
-The portal (\texttt{application/public/}) delivers five URL-backed workspaces---\textbf{Projects Ledger} (\texttt{\#ledger}), \textbf{Hash Verifier} (\texttt{\#verify}), \textbf{Contributions} (\texttt{\#contributions}), \textbf{Credentials} (\texttt{\#credentials}), and \textbf{Governance} (\texttt{\#governance})---styled in the brand's archival spruce (\texttt{\#06242D}) and consortium teal (\texttt{\#0B6B78}) palette with Light/Dark themes and a custom geometric open-folio-and-cube SVG mark. Key features include an accessible \textbf{Fabric Identity} dropdown listing all 8 identities with per-role \texttt{i} responsibility tooltips, one-click copyable SHA-256 digests and transaction IDs, structured verification seals, and native \texttt{<dialog>} confirmation guards on irreversible writes (\textit{Reject}, \textit{Retract}, \textit{Revoke}).
+The portal (\texttt{application/public/}) delivers five URL-backed workspaces---\textbf{Projects Ledger} (\texttt{\#ledger}), \textbf{Hash Verifier} (\texttt{\#verify}), \textbf{Contributions} (\texttt{\#contributions}), \textbf{Credentials} (\texttt{\#credentials}), and \textbf{Governance} (\texttt{\#governance})---styled in the brand's archival spruce (\texttt{\#06242D}) and consortium teal (\texttt{\#0B6B78}) palette with Light/Dark themes and the institutional UniLegacyLedger emblem (\texttt{unilegacy\_logo.png}). Key features include an accessible \textbf{Fabric Identity} dropdown listing all 8 identities with per-role \texttt{i} responsibility tooltips, one-click copyable SHA-256 digests and transaction IDs, structured verification seals, and native \texttt{<dialog>} confirmation guards on irreversible writes (\textit{Reject}, \textit{Retract}, \textit{Revoke}).
 
 \begin{figure}[H]
   \centering
@@ -487,6 +487,106 @@ Evaluation combined four layers: deterministic Go unit tests with mock stubs and
   \item \textbf{Fast Endorsement-Stage Rejections:} Invalid or unauthorized calls (\texttt{T2}, \texttt{T3}, \texttt{T5}, \texttt{T6}) fail during peer simulation in 245--614\,ms without ordering or committing invalid transactions into blocks.
   \item \textbf{UI \& Accessibility Audit:} Verified across 375px--1920px viewports plus 200\% zoom in Light and Dark themes with 0 console errors, 0px horizontal overflow, full keyboard focus rings, and confirmation guards on irreversible writes.
 \end{itemize}
+
+\subsection{AI Coding Agent Evaluation and Benchmark}
+To assess how modern AI engineering assistants perform on permissioned blockchain development, three model families are benchmarked on identical UniLegacyLedger tasks: \textbf{Gemini} (Google Antigravity / Gemini 4 Hydrogen), \textbf{ChatGPT} (OpenAI), and \textbf{Claude} (Anthropic). Each agent is evaluated across six dimensions: (1) specification alignment, (2) Go chaincode correctness and test coverage, (3) Hyperledger Fabric network and Docker automation, (4) API/off-chain security hygiene, (5) Web UI quality, and (6) empirical verification rigor.
+
+\subsubsection{Gemini Agent --- Verified Results, Strengths, and Gaps}
+Gemini executed the initial end-to-end Hyperledger Fabric implementation, environment automation, security hardening, and post-merge verification on Windows + Docker Desktop:
+\begin{itemize}
+  \item \textbf{Executed Verification Results (2026-12-04):} \texttt{go vet ./...} passed with \textbf{0 issues}; \texttt{go test -count=1 -v -cover ./...} passed \textbf{10/10} test suites in \texttt{0.328--0.337\,s} with \textbf{78.8\%} statement coverage; \texttt{npm test} passed \textbf{4/4} API, security-header, SHA-256, path-traversal, and logo asset checks (Figure~\ref{fig:gemini-tests}). On the live Fabric \texttt{test-network}, Gemini verified \texttt{T1--T8} (\textbf{8/8}), 5-iteration latency KPIs, and real-time \texttt{ProjectRegistered}/\texttt{ProjectReviewed} chaincode events, and integrated \texttt{unilegacy\_logo.png} into the masthead UI and report source (Figure~\ref{fig:gemini-ui}).
+  \item \textbf{Where Gemini Did Best:} Diagnosing and fixing Windows Git Bash path-mangling around Docker socket mounts (\texttt{MSYS\_NO\_PATHCONV=1} and \texttt{DOCKER\_SOCK} exclusions) so Fabric peers compiled Go chaincode reliably; enforcing strict security hygiene (\texttt{.env.example}, non-root \texttt{Dockerfile}, CSP headers, upload caps, and path-traversal guards); and verifying every change against real test runs rather than mocks.
+  \item \textbf{Where Gemini Lacked:} Initially scoped strictly to the single registration/approval scenario (\textit{ProjectContract}) per the minimum course spec, leaving the remaining three contracts (\textit{Contribution}, \textit{Credential}, \textit{Governance}) and project versioning/provenance for subsequent teammate expansion; its initial single-page UI was also later refactored by the team into the richer five-workspace archival workbench.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.92\textwidth]{eval_gemini_tests.png}}
+  \vspace{-4pt}
+  \caption{Gemini Agent verification output (2026-12-04): \texttt{go vet ./...} (0 issues), \texttt{go test -count=1 -v -cover ./...} (10/10 suites, 78.8\% statement coverage), and \texttt{npm test} (4/4 pass).}
+  \label{fig:gemini-tests}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \fbox{\includegraphics[width=0.84\textwidth]{eval_gemini_workbench_logo.png}}
+  \vspace{-4pt}
+  \caption{Updated Web Workbench masthead rendered by Express after integrating \texttt{unilegacy\_logo.png} as the platform emblem (local UI render alongside live Fabric captures in Figures~1--2).}
+  \label{fig:gemini-ui}
+\end{figure}
+
+\subsubsection{ChatGPT Agent (OpenAI) --- Teammate Evaluation Slot}
+% TODO (Teammate): Replace this placeholder block after running ChatGPT/Codex on the benchmark tasks and save your screenshot as docs/report/assets/eval_chatgpt_results.png.
+\noindent\colorbox{PartBg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{4pt}
+    {\small\bfseries\color{ConsortiumTeal}[Pending Teammate Evaluation --- ChatGPT Model]}\\[3pt]
+    \footnotesize
+    \textbf{Tested Model / Tool:} \texttt{<insert ChatGPT / Codex model version>}\\
+    \textbf{Measured Test Results:} \texttt{go vet}: \textit{[pending]} \quad|\quad \texttt{go test -cover}: \textit{[pending]} \quad|\quad \texttt{npm test}: \textit{[pending]} \quad|\quad Live \texttt{T1--T8}: \textit{[pending]}\\
+    \textbf{Where ChatGPT Did Best:} \textit{[Document strengths observed during chaincode, API, UI, or debugging tasks.]}\\
+    \textbf{Where ChatGPT Lacked:} \textit{[Document errors, missed edge cases, Fabric/Docker friction, or manual fixes needed.]}
+    \vspace{4pt}
+  }%
+}
+\vspace{4pt}
+\begin{figure}[H]
+  \centering
+  % TODO (Teammate): Uncomment line below once docs/report/assets/eval_chatgpt_results.png is added, and remove the \fbox placeholder.
+  % \fbox{\includegraphics[width=0.88\textwidth]{eval_chatgpt_results.png}}
+  \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.2cm}{\small\color{SlateMuted}\textbf{Screenshot Placeholder --- ChatGPT Evaluation Results}\\Add \texttt{docs/report/assets/eval\_chatgpt\_results.png} and uncomment \texttt{\textbackslash includegraphics} above.}\vspace{1.2cm}}}
+  \vspace{-4pt}
+  \caption{Placeholder for ChatGPT model test and runtime screenshot (\texttt{eval\_chatgpt\_results.png}).}
+  \label{fig:chatgpt-eval}
+\end{figure}
+
+\subsubsection{Claude Agent (Anthropic) --- Teammate Evaluation Slot}
+% TODO (Teammate): Replace this placeholder block after running Claude/Claude Code on the benchmark tasks and save your screenshot as docs/report/assets/eval_claude_results.png.
+\noindent\colorbox{PartBg}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{4pt}
+    {\small\bfseries\color{ConsortiumTeal}[Pending Teammate Evaluation --- Claude Model]}\\[3pt]
+    \footnotesize
+    \textbf{Tested Model / Tool:} \texttt{<insert Claude model version>}\\
+    \textbf{Measured Test Results:} \texttt{go vet}: \textit{[pending]} \quad|\quad \texttt{go test -cover}: \textit{[pending]} \quad|\quad \texttt{npm test}: \textit{[pending]} \quad|\quad Live \texttt{T1--T8}: \textit{[pending]}\\
+    \textbf{Where Claude Did Best:} \textit{[Document strengths observed during chaincode, refactoring, UI, or testing tasks.]}\\
+    \textbf{Where Claude Lacked:} \textit{[Document errors, missed edge cases, Fabric/Docker friction, or manual fixes needed.]}
+    \vspace{4pt}
+  }%
+}
+\vspace{4pt}
+\begin{figure}[H]
+  \centering
+  % TODO (Teammate): Uncomment line below once docs/report/assets/eval_claude_results.png is added, and remove the \fbox placeholder.
+  % \fbox{\includegraphics[width=0.88\textwidth]{eval_claude_results.png}}
+  \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.2cm}{\small\color{SlateMuted}\textbf{Screenshot Placeholder --- Claude Evaluation Results}\\Add \texttt{docs/report/assets/eval\_claude\_results.png} and uncomment \texttt{\textbackslash includegraphics} above.}\vspace{1.2cm}}}
+  \vspace{-4pt}
+  \caption{Placeholder for Claude model test and runtime screenshot (\texttt{eval\_claude\_results.png}).}
+  \label{fig:claude-eval}
+\end{figure}
+
+\subsubsection{Cross-Agent Benchmark Comparison}
+Table~\ref{tab:ai-benchmark} summarizes the comparative benchmark across all three AI coding assistants. Gemini's cells reflect verified execution in this repository; ChatGPT and Claude rows remain structured for completion after teammate evaluation.
+
+\begin{table}[H]
+  \centering
+  \caption{Comparative Benchmark of AI Coding Agents on UniLegacyLedger}
+  \label{tab:ai-benchmark}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{L{2.7cm} Y Y Y}
+    \toprule
+    \textbf{Evaluation Dimension} & \textbf{Gemini (Gemini 4 Hydrogen)} & \textbf{ChatGPT (Teammate)} & \textbf{Claude (Teammate)} \\
+    \midrule
+    Go Chaincode \& Coverage & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage; deterministic \texttt{GetTxTimestamp} \& events. & \textit{[Pending]} & \textit{[Pending]} \\
+    Fabric \& Docker Setup & Solved Windows Git Bash \texttt{DOCKER\_SOCK} mounts; non-root \texttt{Dockerfile} + Compose. & \textit{[Pending]} & \textit{[Pending]} \\
+    API \& Security Hygiene & \texttt{.env.example}, CSP headers, path-traversal sandbox, upload caps, 4/4 Node tests. & \textit{[Pending]} & \textit{[Pending]} \\
+    Web UI \& Documentation & Built initial portal + SSE + \texttt{GUIDE.md}; integrated \texttt{unilegacy\_logo.png} emblem. & \textit{[Pending]} & \textit{[Pending]} \\
+    Verification Rigor & Real Fabric \texttt{T1--T8} (8/8), KPIs, and live chaincode events (zero mock fallback). & \textit{[Pending]} & \textit{[Pending]} \\
+    Where It Did Best & End-to-end Fabric troubleshooting, security hardening, and empirical verification. & \textit{[Pending teammate notes]} & \textit{[Pending teammate notes]} \\
+    Where It Lacked & Initial build stopped at Scenario 1; 3 contracts and 5-tab UI required team expansion. & \textit{[Pending teammate notes]} & \textit{[Pending teammate notes]} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
 \subsection{Limitations}
 \begin{enumerate}

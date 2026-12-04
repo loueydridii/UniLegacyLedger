@@ -245,7 +245,14 @@ code {
 }
 
 .brand-mark {
-  color: #46c2d1;
+  display: block;
+  height: 40px;
+  width: auto;
+  padding: 2px 5px;
+  background: #ffffff;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  object-fit: contain;
   flex-shrink: 0;
 }
 

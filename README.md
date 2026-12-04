@@ -2,7 +2,7 @@
 
 A permissioned university consortium blockchain built on **Hyperledger Fabric** for preserving academic project knowledge, tracking cross-institution provenance, verifying evaluated student skills, and managing shared university governance.
 
-> **New to the project?** Follow the complete step-by-step installation, Docker, `.env`, and API walkthrough in [docs/GUIDE.md](docs/GUIDE.md). The full academic specification, architecture, test evidence, and Phase 3 evaluation are documented in [UniLegacyLedger tech doc V2.pdf](UniLegacyLedger%20tech%20doc%20V2.pdf) (also mirrored in `docs/report/`).
+> **New to the project?** Follow the complete step-by-step installation, Docker, `.env`, and API walkthrough in [docs/GUIDE.md](docs/GUIDE.md). The full academic specification, architecture, test evidence, and Phase 3 evaluation are documented in [UniLegacyLedger tech doc V3.pdf](UniLegacyLedger%20tech%20doc%20V3.pdf) (also mirrored in `docs/report/`).
 
 ## Repository Structure
 
@@ -11,7 +11,7 @@ UniLegacyLedger/
 ├── .env.example                       # Environment template (copy to .env; never commit .env)
 ├── docker-compose.yml                 # Containerized REST API attached to Fabric's fabric_test network
 ├── README.md                          # Project overview and quick start
-├── UniLegacyLedger tech doc V2.pdf    # Complete technical design, development, and evaluation report
+├── UniLegacyLedger tech doc V3.pdf    # Complete technical design, development, and evaluation report
 ├── chaincode/
 │   └── unilegacyledger/
 │       ├── go.mod / go.sum
@@ -32,7 +32,7 @@ UniLegacyLedger/
 │   ├── gateway/                       # @hyperledger/fabric-gateway connection & identities (8 actors)
 │   ├── storage/                       # Content-addressed off-chain file storage & SHA-256 verification
 │   ├── api/                           # Express REST API (all 4 contracts + hash verification)
-│   ├── public/                        # Archival Web Workbench UI (http://localhost:3000/) + SVG logo
+│   ├── public/                        # Archival Web Workbench UI (http://localhost:3000/) + platform logo
 │   └── sample-files/                  # Sample off-chain project artifact for T8
 ├── scripts/
 │   ├── setup-network.sh               # Starts Fabric test-network (-ca) & enrolls all 8 test actors
