@@ -6,7 +6,7 @@ This guide walks you step by step from a fresh machine to running the **UniLegac
 
 ## 1. Architecture Overview
 
-UniLegacyLedger implements the **Academic Project Registration & Supervisor Approval** workflow ([concept.md](../concept.md) §8):
+UniLegacyLedger implements all four permissioned university consortium smart contracts (**Project Management** with revisions/provenance/retraction, **Contribution Management**, **Skill Credential**, and **Consortium Governance**) on **Hyperledger Fabric**:
 
 ```text
 ┌──────────────────────┐        gRPC + TLS        ┌──────────────────────────────────────┐
@@ -135,11 +135,15 @@ From **Git Bash** (Windows) or bash (Linux/macOS/WSL2):
 ```bash
 ./scripts/setup-network.sh
 ```
-This brings up `ca_org1`, `ca_org2`, `ca_orderer`, `peer0.org1`, `peer0.org2`, and `orderer.example.com`, creates `unilegacychannel`, configures anchor peers, and enrolls:
+This brings up `ca_org1`, `ca_org2`, `ca_orderer`, `peer0.org1`, `peer0.org2`, and `orderer.example.com`, creates `unilegacychannel`, configures anchor peers, and enrolls all 8 consortium identities:
 - `student1` (`Org1MSP`, `role=student`)
 - `sup1` (`Org1MSP`, `role=supervisor`)
 - `researcher1` (`Org1MSP`, `role=researcher`)
+- `university1` (`Org1MSP`, `role=university`)
+- `universityAdmin1` (`Org1MSP`, `role=universityAdmin`)
 - `sup2` (`Org2MSP`, `role=supervisor`)
+- `university2` (`Org2MSP`, `role=university`)
+- `universityAdmin2` (`Org2MSP`, `role=universityAdmin`)
 
 ### Step 3: Package, Approve & Commit the Chaincode
 ```bash
@@ -231,11 +235,14 @@ Returns `"matches": true` iff the SHA-256 hash matches the immutable on-chain `p
 # Run T1–T8 end-to-end acceptance tests against live Fabric network
 node tests/scenario_tests.mjs
 
+# Run extended consortium scenarios (versions, contributions, credentials, governance, retraction)
+bun tests/consortium_scenarios.ts
+
 # Run 5-iteration latency KPI benchmark
 node tests/kpi_benchmark.mjs
 ```
 
-See [test-results.md](test-results.md) for captured outputs and Phase 3 KPI metrics.
+See the full captured evidence and Phase 3 evaluation in the technical report PDF (`UniLegacyLedger tech doc V2.pdf`) and the transaction specs in [api-transactions.md](api-transactions.md), [project-transactions.md](project-transactions.md), and [consortium-transactions.md](consortium-transactions.md).
 
 ---
 
