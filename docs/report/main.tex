@@ -489,9 +489,9 @@ Evaluation combined four layers: deterministic Go unit tests with mock stubs and
 \end{itemize}
 
 \subsection{AI Coding Agent Evaluation and Benchmark}
-To assess how modern AI engineering assistants perform on permissioned blockchain development, three model families are benchmarked on identical UniLegacyLedger tasks: \textbf{Gemini} (Google Antigravity / Gemini 4 Hydrogen), \textbf{ChatGPT} (OpenAI), and \textbf{Claude} (Anthropic). Each agent is evaluated across six dimensions: (1) specification alignment, (2) Go chaincode correctness and test coverage, (3) Hyperledger Fabric network and Docker automation, (4) API/off-chain security hygiene, (5) Web UI quality, and (6) empirical verification rigor.
+To assess how modern AI engineering assistants perform on permissioned blockchain development, three model configurations are benchmarked on UniLegacyLedger tasks: \textbf{Gemini 4 Hydrogen} (Google Antigravity), \textbf{ChatGPT} (OpenAI, teammate slot), and \textbf{Claude Sonnet 5.5} (Google Antigravity). Each agent is evaluated across six dimensions: (1) specification alignment, (2) Go chaincode correctness and test coverage, (3) Hyperledger Fabric network and Docker automation, (4) API/off-chain security hygiene, (5) Web UI quality, and (6) empirical verification rigor.
 
-\subsubsection{Gemini Agent --- Verified Results, Strengths, and Gaps}
+\subsubsection{Gemini 4 Hydrogen Agent --- Verified Results, Strengths, and Gaps}
 Gemini executed the initial end-to-end Hyperledger Fabric implementation, environment automation, security hardening, and post-merge verification on Windows + Docker Desktop:
 \begin{itemize}
   \item \textbf{Executed Verification Results (2026-12-04):} \texttt{go vet ./...} passed with \textbf{0 issues}; \texttt{go test -count=1 -v -cover ./...} passed \textbf{10/10} test suites in \texttt{0.328--0.337\,s} with \textbf{78.8\%} statement coverage; \texttt{npm test} passed \textbf{4/4} API, security-header, SHA-256, path-traversal, and logo asset checks (Figure~\ref{fig:gemini-tests}). On the live Fabric \texttt{test-network}, Gemini verified \texttt{T1--T8} (\textbf{8/8}), 5-iteration latency KPIs, and real-time \texttt{ProjectRegistered}/\texttt{ProjectReviewed} chaincode events, and integrated \texttt{unilegacy\_logo.png} into the masthead UI and report source (Figure~\ref{fig:gemini-ui}).
@@ -540,50 +540,41 @@ Gemini executed the initial end-to-end Hyperledger Fabric implementation, enviro
   \label{fig:chatgpt-eval}
 \end{figure}
 
-\subsubsection{Claude Agent (Anthropic) --- Teammate Evaluation Slot}
-% TODO (Teammate): Replace this placeholder block after running Claude/Claude Code on the benchmark tasks and save your screenshot as docs/report/assets/eval_claude_results.png.
-\noindent\colorbox{PartBg}{%
-  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
-    \vspace{4pt}
-    {\small\bfseries\color{ConsortiumTeal}[Pending Teammate Evaluation --- Claude Model]}\\[3pt]
-    \footnotesize
-    \textbf{Tested Model / Tool:} \texttt{<insert Claude model version>}\\
-    \textbf{Measured Test Results:} \texttt{go vet}: \textit{[pending]} \quad|\quad \texttt{go test -cover}: \textit{[pending]} \quad|\quad \texttt{npm test}: \textit{[pending]} \quad|\quad Live \texttt{T1--T8}: \textit{[pending]}\\
-    \textbf{Where Claude Did Best:} \textit{[Document strengths observed during chaincode, refactoring, UI, or testing tasks.]}\\
-    \textbf{Where Claude Lacked:} \textit{[Document errors, missed edge cases, Fabric/Docker friction, or manual fixes needed.]}
-    \vspace{4pt}
-  }%
-}
-\vspace{4pt}
+\subsubsection{Claude Sonnet 5.5 Agent --- Verified Results, Strengths, and Gaps}
+Claude Sonnet 5.5 executed full local Fabric provisioning on Windows, the \texttt{unslop-anything} Web Workbench redesign, geometric SVG logo creation, documentation cleanup, LaTeX report compression, and end-to-end live verification against \texttt{main} (\texttt{b6f7fad}):
+\begin{itemize}
+  \item \textbf{Executed Verification Results (2026-12-04):} \texttt{go vet ./...} passed with \textbf{0 issues}; \texttt{go test -count=1 -v -cover ./...} passed \textbf{10/10} test suites in \texttt{0.711\,s} with \textbf{78.8\%} statement coverage; \texttt{npm test} passed \textbf{4/4} API, security-header, SHA-256, and path-traversal tests; and the UI quality detector (\texttt{detect.js --platform web}) reported \textbf{0 findings} across all frontend files. Against the live two-university Fabric network (\texttt{unilegacychannel}), Claude Sonnet 5.5 passed \texttt{T1--T8} (\textbf{8/8} on \texttt{PROJ-2026-1796412394467}, blocks \texttt{36--37}), all extended four-contract consortium scenarios (\textbf{5/5}), and a 5-iteration latency benchmark (\texttt{RegisterProject}: avg \texttt{2881.53\,ms}, \texttt{ApproveProject}: avg \texttt{2787.13\,ms}, \texttt{GetProject}: avg \texttt{100.69\,ms}, \texttt{VerifyHash}: avg \texttt{131.28\,ms}; Figure~\ref{fig:gemini-neon-eval}).
+  \item \textbf{Where Claude Sonnet 5.5 Did Best:} Diagnosing and fixing a real Chromium HTML5 \texttt{/v} regex \texttt{SyntaxError} on \texttt{\#reg-project-id}; redesigning the single-page portal into the five-workspace archival spruce-and-teal Web Workbench (improving its \texttt{unslop-anything} audit score from \texttt{14/24} to \texttt{22/24}) with a custom Fabric Identity dropdown, per-role \texttt{i} responsibility tooltips, Light/Dark themes, and confirmation \texttt{<dialog>} guards on irreversible writes; solving Windows Docker Desktop background-daemon persistence; generating a precision 30$^\circ$ isometric SVG logo; and compressing the LaTeX report from 28 pages to a dense 9--11 page layout.
+  \item \textbf{Where Claude Sonnet 5.5 Lacked:} Initially mistook slow Windows WSL2 \texttt{busybox} container cleanup ($\approx$30\,s per call under \texttt{C:} disk pressure) for a deadlock before timing and letting \texttt{setup-network.sh} finish; first-pass mobile tab styling, Governance role notices, and LaTeX cover/TOC spacing also required a second verification pass to eliminate overflow and polish rough edges.
+\end{itemize}
+
 \begin{figure}[H]
   \centering
-  % TODO (Teammate): Uncomment line below once docs/report/assets/eval_claude_results.png is added, and remove the \fbox placeholder.
-  % \fbox{\includegraphics[width=0.88\textwidth]{eval_claude_results.png}}
-  \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.2cm}{\small\color{SlateMuted}\textbf{Screenshot Placeholder --- Claude Evaluation Results}\\Add \texttt{docs/report/assets/eval\_claude\_results.png} and uncomment \texttt{\textbackslash includegraphics} above.}\vspace{1.2cm}}}
+  \fbox{\includegraphics[width=0.92\textwidth]{eval_gemini_neon_results.png}}
   \vspace{-4pt}
-  \caption{Placeholder for Claude model test and runtime screenshot (\texttt{eval\_claude\_results.png}).}
-  \label{fig:claude-eval}
+  \caption{Claude Sonnet 5.5 verification output (2026-12-04, \texttt{main @ b6f7fad}): \texttt{go vet} (0 issues), \texttt{go test} (10/10, 78.8\% coverage), \texttt{npm test} (4/4), UI detector (0 findings), live Fabric \texttt{T1--T8} (8/8), consortium scenarios (5/5), and 5-run KPI latencies.}
+  \label{fig:gemini-neon-eval}
 \end{figure}
 
 \subsubsection{Cross-Agent Benchmark Comparison}
-Table~\ref{tab:ai-benchmark} summarizes the comparative benchmark across all three AI coding assistants. Gemini's cells reflect verified execution in this repository; ChatGPT and Claude rows remain structured for completion after teammate evaluation.
+Table~\ref{tab:ai-benchmark} summarizes the comparative benchmark across the evaluated AI coding agents. Gemini 4 Hydrogen and Claude Sonnet 5.5 columns reflect verified execution in this repository; the ChatGPT column remains structured for teammate completion.
 
 \begin{table}[H]
   \centering
   \caption{Comparative Benchmark of AI Coding Agents on UniLegacyLedger}
   \label{tab:ai-benchmark}
   \scriptsize
-  \begin{tabularx}{\textwidth}{L{2.7cm} Y Y Y}
+  \begin{tabularx}{\textwidth}{L{2.5cm} Y Y Y}
     \toprule
-    \textbf{Evaluation Dimension} & \textbf{Gemini (Gemini 4 Hydrogen)} & \textbf{ChatGPT (Teammate)} & \textbf{Claude (Teammate)} \\
+    \textbf{Evaluation Dimension} & \textbf{Gemini 4 Hydrogen} & \textbf{ChatGPT (Teammate)} & \textbf{Claude Sonnet 5.5} \\
     \midrule
-    Go Chaincode \& Coverage & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage; deterministic \texttt{GetTxTimestamp} \& events. & \textit{[Pending]} & \textit{[Pending]} \\
-    Fabric \& Docker Setup & Solved Windows Git Bash \texttt{DOCKER\_SOCK} mounts; non-root \texttt{Dockerfile} + Compose. & \textit{[Pending]} & \textit{[Pending]} \\
-    API \& Security Hygiene & \texttt{.env.example}, CSP headers, path-traversal sandbox, upload caps, 4/4 Node tests. & \textit{[Pending]} & \textit{[Pending]} \\
-    Web UI \& Documentation & Built initial portal + SSE + \texttt{GUIDE.md}; integrated \texttt{unilegacy\_logo.png} emblem. & \textit{[Pending]} & \textit{[Pending]} \\
-    Verification Rigor & Real Fabric \texttt{T1--T8} (8/8), KPIs, and live chaincode events (zero mock fallback). & \textit{[Pending]} & \textit{[Pending]} \\
-    Where It Did Best & End-to-end Fabric troubleshooting, security hardening, and empirical verification. & \textit{[Pending teammate notes]} & \textit{[Pending teammate notes]} \\
-    Where It Lacked & Initial build stopped at Scenario 1; 3 contracts and 5-tab UI required team expansion. & \textit{[Pending teammate notes]} & \textit{[Pending teammate notes]} \\
+    Go Chaincode \& Coverage & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage; deterministic \texttt{GetTxTimestamp} \& events. & \textit{[Pending]} & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage (0.711\,s) on merged 4-contract chaincode. \\
+    Fabric \& Docker Setup & Solved Windows Git Bash \texttt{DOCKER\_SOCK} mounts; non-root \texttt{Dockerfile} + Compose. & \textit{[Pending]} & Provisioned Fabric \texttt{v2.5.16} + portable \texttt{jq}; resolved Windows Docker Desktop daemon teardown. \\
+    API \& Security Hygiene & \texttt{.env.example}, CSP headers, path-traversal sandbox, upload caps, 4/4 Node tests. & \textit{[Pending]} & Preserved strict \texttt{self} CSP, 4/4 Node tests; added confirmation \texttt{<dialog>} guards on irreversible writes. \\
+    Web UI \& Documentation & Built initial portal + SSE + \texttt{GUIDE.md}; integrated \texttt{unilegacy\_logo.png} emblem. & \textit{[Pending]} & 5-tab archival workbench (\texttt{14/24$\rightarrow$22/24}, 0 detector hits), role tooltips, SVG logo, compact V2/V3 LaTeX PDF. \\
+    Verification Rigor & Real Fabric \texttt{T1--T8} (8/8), KPIs, and live chaincode events (zero mock fallback). & \textit{[Pending]} & Real Fabric \texttt{T1--T8} (8/8), consortium suite (5/5), 5-run KPIs, and 5-viewport browser audits. \\
+    Where It Did Best & End-to-end Fabric troubleshooting, security hardening, and empirical verification. & \textit{[Pending teammate notes]} & Full-stack UI/UX redesign, Chromium regex bugfix, multi-contract live testing, and report engineering. \\
+    Where It Lacked & Initial build stopped at Scenario 1; 3 contracts and 5-tab UI required team expansion. & \textit{[Pending teammate notes]} & Misread slow WSL2 container cleanup as a hang initially; mobile UI \& LaTeX layout needed a polish pass. \\
     \bottomrule
   \end{tabularx}
 \end{table}
