@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="UniLegacyLedger emblem">
+  <!-- Isometric ledger cube (consortium teal) -->
+  <polygon points="64,16 91.7,32 64,48 36.3,32" fill="#0B6B78"/>
+  <polygon points="36.3,37.2 61.6,51.8 61.6,83.8 36.3,69.2" fill="#0B6B78"/>
+  <polygon points="66.4,51.8 91.7,37.2 91.7,69.2 66.4,83.8" fill="#0B6B78"/>
+  <!-- Open archival folio base (deep spruce ink) -->
+  <polygon points="20.7,65.4 61.6,89 61.6,113 20.7,89.4" fill="#06242D"/>
+  <polygon points="66.4,89 107.3,65.4 107.3,89.4 66.4,113" fill="#06242D"/>
+</svg>
