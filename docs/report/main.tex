@@ -489,7 +489,7 @@ Evaluation combined four layers: deterministic Go unit tests with mock stubs and
 \end{itemize}
 
 \subsection{AI-Assisted Engineering Contributions and Verification}
-This section records the engineering contributions and verification results reported for \textbf{Gemini 4 Hydrogen} (Google Antigravity), \textbf{GPT-6 Astra} (OpenAI Codex), and \textbf{Claude Sonnet 5.5} (Google Antigravity). The findings cover chaincode tests, API and storage checks, live consortium workflows, and application latency.
+This section records the engineering contributions and verification results reported for \textbf{Gemini 4 Hydrogen} (Google Antigravity), \textbf{GPT-6 Astra} (OpenAI Codex), and \textbf{Gemini Neon} (Google Antigravity). The findings cover chaincode tests, API and storage checks, live consortium workflows, and application latency.
 
 \subsubsection{Gemini 4 Hydrogen Agent --- Verified Results, Strengths, and Gaps}
 Gemini executed the initial end-to-end Hyperledger Fabric implementation, environment automation, security hardening, and post-merge verification on Windows + Docker Desktop:
@@ -556,24 +556,24 @@ Figure~\ref{fig:chatgpt-eval} summarizes the observed results. The repository's 
   \label{fig:chatgpt-eval}
 \end{figure}
 
-\subsubsection{Claude Sonnet 5.5 Agent --- Verified Results, Strengths, and Gaps}
-Claude Sonnet 5.5 executed full local Fabric provisioning on Windows, the \texttt{unslop-anything} Web Workbench redesign, geometric SVG logo creation, documentation cleanup, LaTeX report compression, and end-to-end live verification against \texttt{main} (\texttt{b6f7fad}):
+\subsubsection{Gemini Neon Agent --- Verified Results, Strengths, and Gaps}
+Gemini Neon executed full local Fabric provisioning on Windows, the \texttt{unslop-anything} Web Workbench redesign, geometric SVG logo creation, documentation cleanup, LaTeX report compression, and end-to-end live verification against \texttt{main} (\texttt{b6f7fad}):
 \begin{itemize}
-  \item \textbf{Executed Verification Results (2026-12-04):} \texttt{go vet ./...} passed with \textbf{0 issues}; \texttt{go test -count=1 -v -cover ./...} passed \textbf{10/10} test suites in \texttt{0.711\,s} with \textbf{78.8\%} statement coverage; \texttt{npm test} passed \textbf{4/4} API, security-header, SHA-256, and path-traversal tests; and the UI quality detector (\texttt{detect.js --platform web}) reported \textbf{0 findings} across all frontend files. Against the live two-university Fabric network (\texttt{unilegacychannel}), Claude Sonnet 5.5 passed \texttt{T1--T8} (\textbf{8/8} on \texttt{PROJ-2026-1796412394467}, blocks \texttt{36--37}), all extended four-contract consortium scenarios (\textbf{5/5}), and a 5-iteration latency benchmark (\texttt{RegisterProject}: avg \texttt{2881.53\,ms}, \texttt{ApproveProject}: avg \texttt{2787.13\,ms}, \texttt{GetProject}: avg \texttt{100.69\,ms}, \texttt{VerifyHash}: avg \texttt{131.28\,ms}; Figure~\ref{fig:gemini-neon-eval}).
-  \item \textbf{Where Claude Sonnet 5.5 Did Best:} Diagnosing and fixing a real Chromium HTML5 \texttt{/v} regex \texttt{SyntaxError} on \texttt{\#reg-project-id}; redesigning the single-page portal into the five-workspace archival spruce-and-teal Web Workbench (improving its \texttt{unslop-anything} audit score from \texttt{14/24} to \texttt{22/24}) with a custom Fabric Identity dropdown, per-role \texttt{i} responsibility tooltips, Light/Dark themes, and confirmation \texttt{<dialog>} guards on irreversible writes; solving Windows Docker Desktop background-daemon persistence; generating a precision 30$^\circ$ isometric SVG logo; and compressing the LaTeX report from 28 pages to a dense 9--11 page layout.
-  \item \textbf{Where Claude Sonnet 5.5 Lacked:} Initially mistook slow Windows WSL2 \texttt{busybox} container cleanup ($\approx$30\,s per call under \texttt{C:} disk pressure) for a deadlock before timing and letting \texttt{setup-network.sh} finish; first-pass mobile tab styling, Governance role notices, and LaTeX cover/TOC spacing also required a second verification pass to eliminate overflow and polish rough edges.
+  \item \textbf{Executed Verification Results (2026-12-04):} \texttt{go vet ./...} passed with \textbf{0 issues}; \texttt{go test -count=1 -v -cover ./...} passed \textbf{10/10} test suites in \texttt{0.711\,s} with \textbf{78.8\%} statement coverage; \texttt{npm test} passed \textbf{4/4} API, security-header, SHA-256, and path-traversal tests; and the UI quality detector (\texttt{detect.js --platform web}) reported \textbf{0 findings} across all frontend files. Against the live two-university Fabric network (\texttt{unilegacychannel}), Gemini Neon passed \texttt{T1--T8} (\textbf{8/8} on \texttt{PROJ-2026-1796412394467}, blocks \texttt{36--37}), all extended four-contract consortium scenarios (\textbf{5/5}), and a 5-iteration latency benchmark (\texttt{RegisterProject}: avg \texttt{2881.53\,ms}, \texttt{ApproveProject}: avg \texttt{2787.13\,ms}, \texttt{GetProject}: avg \texttt{100.69\,ms}, \texttt{VerifyHash}: avg \texttt{131.28\,ms}; Figure~\ref{fig:gemini-neon-eval}).
+  \item \textbf{Where Gemini Neon Did Best:} Diagnosing and fixing a real Chromium HTML5 \texttt{/v} regex \texttt{SyntaxError} on \texttt{\#reg-project-id}; redesigning the single-page portal into the five-workspace archival spruce-and-teal Web Workbench (improving its \texttt{unslop-anything} audit score from \texttt{14/24} to \texttt{22/24}) with a custom Fabric Identity dropdown, per-role \texttt{i} responsibility tooltips, Light/Dark themes, and confirmation \texttt{<dialog>} guards on irreversible writes; solving Windows Docker Desktop background-daemon persistence; generating a precision 30$^\circ$ isometric SVG logo; and compressing the LaTeX report from 28 pages to a dense 9--11 page layout.
+  \item \textbf{Where Gemini Neon Lacked:} Initially mistook slow Windows WSL2 \texttt{busybox} container cleanup ($\approx$30\,s per call under \texttt{C:} disk pressure) for a deadlock before timing and letting \texttt{setup-network.sh} finish; first-pass mobile tab styling, Governance role notices, and LaTeX cover/TOC spacing also required a second verification pass to eliminate overflow and polish rough edges.
 \end{itemize}
 
 \begin{figure}[H]
   \centering
   \fbox{\includegraphics[width=0.92\textwidth]{eval_gemini_neon_results.png}}
   \vspace{-4pt}
-  \caption{Claude Sonnet 5.5 verification output (2026-12-04, \texttt{main @ b6f7fad}): \texttt{go vet} (0 issues), \texttt{go test} (10/10, 78.8\% coverage), \texttt{npm test} (4/4), UI detector (0 findings), live Fabric \texttt{T1--T8} (8/8), consortium scenarios (5/5), and 5-run KPI latencies.}
+  \caption{Gemini Neon verification output (2026-12-04, \texttt{main @ b6f7fad}): \texttt{go vet} (0 issues), \texttt{go test} (10/10, 78.8\% coverage), \texttt{npm test} (4/4), UI detector (0 findings), live Fabric \texttt{T1--T8} (8/8), consortium scenarios (5/5), and 5-run KPI latencies.}
   \label{fig:gemini-neon-eval}
 \end{figure}
 
 \subsubsection{Comparison of Recorded Contributions}
-Table~\ref{tab:ai-benchmark} summarizes the reported agent contributions. Gemini 4 Hydrogen and Claude Sonnet 5.5 retain their historical results; GPT-6 Astra records the fresh 2026-12-05 verification.
+Table~\ref{tab:ai-benchmark} summarizes the reported agent contributions. Gemini 4 Hydrogen and Gemini Neon retain their historical results; GPT-6 Astra records the fresh 2026-12-05 verification.
 
 \begin{table}[H]
   \centering
@@ -582,7 +582,7 @@ Table~\ref{tab:ai-benchmark} summarizes the reported agent contributions. Gemini
   \scriptsize
   \begin{tabularx}{\textwidth}{L{2.5cm} Y Y Y}
     \toprule
-    \textbf{Evaluation Dimension} & \textbf{Gemini 4 Hydrogen} & \textbf{GPT-6 Astra} & \textbf{Claude Sonnet 5.5} \\
+    \textbf{Evaluation Dimension} & \textbf{Gemini 4 Hydrogen} & \textbf{GPT-6 Astra} & \textbf{Gemini Neon} \\
     \midrule
     Go Chaincode \& Coverage & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage; deterministic \texttt{GetTxTimestamp} \& events. & \texttt{go vet} clean; 10/10 tests, \textbf{78.8\%} coverage (0.182\,s). & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage (0.711\,s) on merged 4-contract chaincode. \\
     Fabric \& Docker Setup & Solved Windows Git Bash \texttt{DOCKER\_SOCK} mounts; non-root \texttt{Dockerfile} + Compose. & Verified committed transactions, ledger events, and project history on the two-university Fabric network. & Provisioned Fabric \texttt{v2.5.16} + portable \texttt{jq}; resolved Windows Docker Desktop daemon teardown. \\
@@ -596,7 +596,7 @@ Table~\ref{tab:ai-benchmark} summarizes the reported agent contributions. Gemini
 \end{table}
 
 \subsubsection{Post-Audit Corrections, Fixes, and Audit Benefits}
-Synthesizing the findings across Gemini 4 Hydrogen, GPT-6 Astra, and Claude Sonnet 5.5 identified concrete follow-up fixes in the current codebase alongside clear engineering gains from multi-agent auditing.
+Synthesizing the findings across Gemini 4 Hydrogen, GPT-6 Astra, and Gemini Neon identified concrete follow-up fixes in the current codebase alongside clear engineering gains from multi-agent auditing.
 
 \textbf{Potential Corrections and Fixes Identified:}
 \begin{itemize}
@@ -608,7 +608,7 @@ Synthesizing the findings across Gemini 4 Hydrogen, GPT-6 Astra, and Claude Sonn
 
 \textbf{How the Multi-Model Audit Benefited the Project:}
 \begin{itemize}
-  \item \textbf{Eliminated Single-Model Blind Spots:} Each agent surfaced distinct defects---Windows Git Bash \texttt{DOCKER\_SOCK} path mangling and path-traversal/CSP hardening (Gemini), Chromium's HTML5 \texttt{/v} pattern \texttt{SyntaxError} and mobile/a11y layout issues (Claude), and independent Linux cross-verification of all four contracts (GPT-6 Astra).
+  \item \textbf{Eliminated Single-Model Blind Spots:} Each agent surfaced distinct defects---Windows Git Bash \texttt{DOCKER\_SOCK} path mangling and path-traversal/CSP hardening (Gemini 4 Hydrogen), Chromium's HTML5 \texttt{/v} pattern \texttt{SyntaxError} and mobile/a11y layout issues (Gemini Neon), and independent Linux cross-verification of all four contracts (GPT-6 Astra).
   \item \textbf{Cross-Platform Reproducibility:} Confirmed 100\% passing tests (\texttt{go vet} clean, 10/10 Go suites at 78.8\% coverage, 4/4 Node tests, \texttt{T1--T8} 8/8, consortium 5/5) across both Windows Docker Desktop and Linux x64.
   \item \textbf{Prioritized Remediation Roadmap:} Converted ad-hoc observations into a concrete, evidence-backed backlog for post-course hardening.
 \end{itemize}
