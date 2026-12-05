@@ -387,7 +387,7 @@ Exceeding the initial single-scenario course minimum, the delivered codebase imp
     \texttt{POST/GET} & \texttt{/projects/:id/revisions}, \texttt{/:id/versions/:v} & \texttt{ReviseProject}, \texttt{GetProjectVersion} \\
     \texttt{POST} & \texttt{/projects/:id/link-consents}, \texttt{/links}, \texttt{/retract} & \texttt{ConsentProjectLink}, \texttt{LinkProjects}, \texttt{RetractProject} \\
     \texttt{POST/GET} & \texttt{/contributions}, \texttt{/:id}, \texttt{/:id/evaluate}, \texttt{/:id/endorse} & \texttt{ContributionContract:Register/Get/Evaluate/EndorseContribution} \\
-    \texttt{POST/GET} & \texttt{/credentials}, \texttt{/:id/verify}, \texttt{/:id/revoke} & \texttt{CredentialContract:Issue/Verify/RevokeCredential} \\
+    \texttt{POST/GET} & \texttt{/credentials}, \texttt{/:id/verify}, \texttt{/:id/revoke} & \texttt{CredentialContract} methods \texttt{IssueCredential}, \texttt{VerifyCredential}, \texttt{RevokeCredential} \\
     \texttt{POST/GET} & \texttt{/governance/proposals}, \texttt{/:id/votes}, \texttt{/members} & \texttt{GovernanceContract:Propose}, \texttt{Vote}, \texttt{GetProposal}, \texttt{GetMembers} \\
     \bottomrule
   \end{tabularx}
@@ -488,8 +488,8 @@ Evaluation combined four layers: deterministic Go unit tests with mock stubs and
   \item \textbf{UI \& Accessibility Audit:} Verified across 375px--1920px viewports plus 200\% zoom in Light and Dark themes with 0 console errors, 0px horizontal overflow, full keyboard focus rings, and confirmation guards on irreversible writes.
 \end{itemize}
 
-\subsection{AI Coding Agent Evaluation and Benchmark}
-To assess how modern AI engineering assistants perform on permissioned blockchain development, three model configurations are benchmarked on UniLegacyLedger tasks: \textbf{Gemini 4 Hydrogen} (Google Antigravity), \textbf{ChatGPT} (OpenAI, teammate slot), and \textbf{Claude Sonnet 5.5} (Google Antigravity). Each agent is evaluated across six dimensions: (1) specification alignment, (2) Go chaincode correctness and test coverage, (3) Hyperledger Fabric network and Docker automation, (4) API/off-chain security hygiene, (5) Web UI quality, and (6) empirical verification rigor.
+\subsection{AI-Assisted Engineering Contributions and Verification}
+This section records the engineering contributions and verification results reported for \textbf{Gemini 4 Hydrogen} (Google Antigravity), \textbf{GPT-6 Astra} (OpenAI Codex), and \textbf{Claude Sonnet 5.5} (Google Antigravity). The findings cover chaincode tests, API and storage checks, live consortium workflows, and application latency.
 
 \subsubsection{Gemini 4 Hydrogen Agent --- Verified Results, Strengths, and Gaps}
 Gemini executed the initial end-to-end Hyperledger Fabric implementation, environment automation, security hardening, and post-merge verification on Windows + Docker Desktop:
@@ -515,28 +515,44 @@ Gemini executed the initial end-to-end Hyperledger Fabric implementation, enviro
   \label{fig:gemini-ui}
 \end{figure}
 
-\subsubsection{ChatGPT Agent (OpenAI) --- Teammate Evaluation Slot}
-% TODO (Teammate): Replace this placeholder block after running ChatGPT/Codex on the benchmark tasks and save your screenshot as docs/report/assets/eval_chatgpt_results.png.
-\noindent\colorbox{PartBg}{%
-  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
-    \vspace{4pt}
-    {\small\bfseries\color{ConsortiumTeal}[Pending Teammate Evaluation --- ChatGPT Model]}\\[3pt]
-    \footnotesize
-    \textbf{Tested Model / Tool:} \texttt{<insert ChatGPT / Codex model version>}\\
-    \textbf{Measured Test Results:} \texttt{go vet}: \textit{[pending]} \quad|\quad \texttt{go test -cover}: \textit{[pending]} \quad|\quad \texttt{npm test}: \textit{[pending]} \quad|\quad Live \texttt{T1--T8}: \textit{[pending]}\\
-    \textbf{Where ChatGPT Did Best:} \textit{[Document strengths observed during chaincode, API, UI, or debugging tasks.]}\\
-    \textbf{Where ChatGPT Lacked:} \textit{[Document errors, missed edge cases, Fabric/Docker friction, or manual fixes needed.]}
-    \vspace{4pt}
-  }%
-}
-\vspace{4pt}
+\subsubsection{GPT-6 Astra Agent (OpenAI Codex) --- Verification Findings}
+GPT-6 Astra verified the implementation through \textbf{unit tests, live integration scenarios, and latency measurements}. The work used repository revision \texttt{c7e6699} on \textbf{2026-12-05}, with Linux x64, Go \texttt{1.26.11}, Node.js \texttt{22.23.1}, and Bun \texttt{1.4.5}.
+
+\begin{itemize}
+  \item \textbf{Verification of existing code:} \texttt{go vet ./...} passed without diagnostics; \texttt{go test -count=1 -v -cover ./...} passed \textbf{10 top-level tests} with \textbf{78.8\%} statement coverage (0.182\,s package time). \texttt{bun run test} ran the existing Node.js API/storage suite: \textbf{4/4 passed}. The checks covered API routing, security headers, SHA-256 verification, and path-traversal rejection.
+  \item \textbf{Live integration results:} \texttt{node tests/scenario\_tests.mjs} passed \textbf{T1--T8 (8/8)}, including authorization denials and original/tampered file checks. Registration and approval committed in blocks \texttt{23--24}. \texttt{bun tests/consortium\_scenarios.ts} passed \textbf{5/5 workflows}: revisions, contributions, credentials, governance, and retraction history. Both commands exited 0.
+\end{itemize}
+
+\textbf{Application performance.} The core suite, consortium suite, and benchmark ran sequentially, with the benchmark last. \texttt{KPI\_ITERATIONS=5 node tests/kpi\_benchmark.mjs} exited 0 with \textbf{5/5 iterations completed}; each operation therefore has five samples.
+
+\begin{table}[H]
+  \centering
+  \caption{GPT-6 Astra verification run: application latency on the local Fabric network}
+  \label{tab:astra-latency}
+  \small
+  \begin{tabularx}{\textwidth}{Y r r r}
+    \toprule
+    \textbf{Operation} & \textbf{Mean (ms)} & \textbf{Minimum (ms)} & \textbf{Maximum (ms)} \\
+    \midrule
+    \texttt{RegisterProject} & 2123.50 & 2048.77 & 2397.84 \\
+    \texttt{ApproveProject} & 2051.77 & 2044.62 & 2058.07 \\
+    \texttt{GetProject} & 19.87 & 15.17 & 27.45 \\
+    \texttt{VerifyHash} & 24.77 & 19.28 & 33.31 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The first three rows use Gateway timings; \texttt{VerifyHash} measures the HTTP request end-to-end. Writes averaged approximately 2.05--2.12 seconds, while reads and hash verification averaged below 25 milliseconds. All five samples for each operation fell below the corresponding latency targets in Table~\ref{tab:kpis}.
+
+\textbf{Findings.} The live scenarios confirmed project lifecycle transitions, rejection of unauthorized requests, preservation of version history, credential revocation, and governance vote rules. Hash checks accepted the original file and rejected tampered content. The five-iteration benchmark provides a sequential, single-client performance baseline for the tested workflows.
+
+Figure~\ref{fig:chatgpt-eval} summarizes the observed results. The repository's test scripts provide the commands used for these checks.
+
 \begin{figure}[H]
   \centering
-  % TODO (Teammate): Uncomment line below once docs/report/assets/eval_chatgpt_results.png is added, and remove the \fbox placeholder.
-  % \fbox{\includegraphics[width=0.88\textwidth]{eval_chatgpt_results.png}}
-  \fbox{\parbox{0.88\textwidth}{\centering\vspace{1.2cm}{\small\color{SlateMuted}\textbf{Screenshot Placeholder --- ChatGPT Evaluation Results}\\Add \texttt{docs/report/assets/eval\_chatgpt\_results.png} and uncomment \texttt{\textbackslash includegraphics} above.}\vspace{1.2cm}}}
+  \fbox{\includegraphics[width=0.88\textwidth]{eval_chatgpt_results.png}}
   \vspace{-4pt}
-  \caption{Placeholder for ChatGPT model test and runtime screenshot (\texttt{eval\_chatgpt\_results.png}).}
+  \caption{GPT-6 Astra run summary (2026-12-05): offline tests, live integration scenarios, and application latency measurements. Terminal capture of the observed-results summary.}
   \label{fig:chatgpt-eval}
 \end{figure}
 
@@ -556,25 +572,25 @@ Claude Sonnet 5.5 executed full local Fabric provisioning on Windows, the \textt
   \label{fig:gemini-neon-eval}
 \end{figure}
 
-\subsubsection{Cross-Agent Benchmark Comparison}
-Table~\ref{tab:ai-benchmark} summarizes the comparative benchmark across the evaluated AI coding agents. Gemini 4 Hydrogen and Claude Sonnet 5.5 columns reflect verified execution in this repository; the ChatGPT column remains structured for teammate completion.
+\subsubsection{Comparison of Recorded Contributions}
+Table~\ref{tab:ai-benchmark} summarizes the reported agent contributions. Gemini 4 Hydrogen and Claude Sonnet 5.5 retain their historical results; GPT-6 Astra records the fresh 2026-12-05 verification.
 
 \begin{table}[H]
   \centering
-  \caption{Comparative Benchmark of AI Coding Agents on UniLegacyLedger}
+  \caption{Recorded Agent Contributions and Verification Scope}
   \label{tab:ai-benchmark}
   \scriptsize
   \begin{tabularx}{\textwidth}{L{2.5cm} Y Y Y}
     \toprule
-    \textbf{Evaluation Dimension} & \textbf{Gemini 4 Hydrogen} & \textbf{ChatGPT (Teammate)} & \textbf{Claude Sonnet 5.5} \\
+    \textbf{Evaluation Dimension} & \textbf{Gemini 4 Hydrogen} & \textbf{GPT-6 Astra} & \textbf{Claude Sonnet 5.5} \\
     \midrule
-    Go Chaincode \& Coverage & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage; deterministic \texttt{GetTxTimestamp} \& events. & \textit{[Pending]} & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage (0.711\,s) on merged 4-contract chaincode. \\
-    Fabric \& Docker Setup & Solved Windows Git Bash \texttt{DOCKER\_SOCK} mounts; non-root \texttt{Dockerfile} + Compose. & \textit{[Pending]} & Provisioned Fabric \texttt{v2.5.16} + portable \texttt{jq}; resolved Windows Docker Desktop daemon teardown. \\
-    API \& Security Hygiene & \texttt{.env.example}, CSP headers, path-traversal sandbox, upload caps, 4/4 Node tests. & \textit{[Pending]} & Preserved strict \texttt{self} CSP, 4/4 Node tests; added confirmation \texttt{<dialog>} guards on irreversible writes. \\
-    Web UI \& Documentation & Built initial portal + SSE + \texttt{GUIDE.md}; integrated \texttt{unilegacy\_logo.png} emblem. & \textit{[Pending]} & 5-tab archival workbench (\texttt{14/24$\rightarrow$22/24}, 0 detector hits), role tooltips, SVG logo, compact V2/V3 LaTeX PDF. \\
-    Verification Rigor & Real Fabric \texttt{T1--T8} (8/8), KPIs, and live chaincode events (zero mock fallback). & \textit{[Pending]} & Real Fabric \texttt{T1--T8} (8/8), consortium suite (5/5), 5-run KPIs, and 5-viewport browser audits. \\
-    Where It Did Best & End-to-end Fabric troubleshooting, security hardening, and empirical verification. & \textit{[Pending teammate notes]} & Full-stack UI/UX redesign, Chromium regex bugfix, multi-contract live testing, and report engineering. \\
-    Where It Lacked & Initial build stopped at Scenario 1; 3 contracts and 5-tab UI required team expansion. & \textit{[Pending teammate notes]} & Misread slow WSL2 container cleanup as a hang initially; mobile UI \& LaTeX layout needed a polish pass. \\
+    Go Chaincode \& Coverage & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage; deterministic \texttt{GetTxTimestamp} \& events. & \texttt{go vet} clean; 10/10 tests, \textbf{78.8\%} coverage (0.182\,s). & \texttt{go vet} 0 issues; 10/10 suites, \textbf{78.8\%} coverage (0.711\,s) on merged 4-contract chaincode. \\
+    Fabric \& Docker Setup & Solved Windows Git Bash \texttt{DOCKER\_SOCK} mounts; non-root \texttt{Dockerfile} + Compose. & Verified committed transactions, ledger events, and project history on the two-university Fabric network. & Provisioned Fabric \texttt{v2.5.16} + portable \texttt{jq}; resolved Windows Docker Desktop daemon teardown. \\
+    API \& Security Hygiene & \texttt{.env.example}, CSP headers, path-traversal sandbox, upload caps, 4/4 Node tests. & 4/4 existing Node.js API/storage tests passed via \texttt{bun run test}; no API security changes. & Preserved strict \texttt{self} CSP, 4/4 Node tests; added confirmation \texttt{<dialog>} guards on irreversible writes. \\
+    Web UI \& Documentation & Built initial portal + SSE + \texttt{GUIDE.md}; integrated \texttt{unilegacy\_logo.png} emblem. & Filled evaluation slots and captured evidence summary; no fresh browser audit or UI changes. & 5-tab archival workbench (\texttt{14/24$\rightarrow$22/24}, 0 detector hits), role tooltips, SVG logo, compact V2/V3 LaTeX PDF. \\
+    Verification Rigor & Real Fabric \texttt{T1--T8} (8/8), KPIs, and live chaincode events (zero mock fallback). & Offline suites passed; live T1--T8 8/8, consortium 5/5, and five KPI iterations passed; results summarized in the report. & Real Fabric \texttt{T1--T8} (8/8), consortium suite (5/5), 5-run KPIs, and 5-viewport browser audits. \\
+    Where It Did Best & End-to-end Fabric troubleshooting, security hardening, and empirical verification. & Verified all four contract workflows and documented test outcomes and latency measurements. & Full-stack UI/UX redesign, Chromium regex bugfix, multi-contract live testing, and report engineering. \\
+    Where It Lacked & Initial build stopped at Scenario 1; 3 contracts and 5-tab UI required team expansion. & Five sequential latency samples; concurrent-load and browser/UI checks were outside this run. & Misread slow WSL2 container cleanup as a hang initially; mobile UI \& LaTeX layout needed a polish pass. \\
     \bottomrule
   \end{tabularx}
 \end{table}
