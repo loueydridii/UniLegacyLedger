@@ -84,16 +84,24 @@ enroll_user() {
   cp "${org_dir}/msp/config.yaml" "${user_msp}/config.yaml"
 }
 
+generate_dev_secret() {
+  if command -v openssl >/dev/null 2>&1; then
+    openssl rand -hex 16
+  else
+    LC_ALL=C tr -dc 'a-zA-Z0-9' </dev/urandom | head -c 24
+  fi
+}
+
 echo "[3/4] Enrolling Org1 (University A) identities..."
-enroll_user "org1.example.com" "ca-org1" "7054" "org1" "student1" "${CA_STUDENT1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "student"
-enroll_user "org1.example.com" "ca-org1" "7054" "org1" "sup1" "${CA_SUP1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "supervisor"
-enroll_user "org1.example.com" "ca-org1" "7054" "org1" "researcher1" "${CA_RESEARCHER1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "researcher"
-enroll_user "org1.example.com" "ca-org1" "7054" "org1" "university1" "${CA_UNIVERSITY1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "university"
-enroll_user "org1.example.com" "ca-org1" "7054" "org1" "universityAdmin1" "${CA_UNIVERSITY_ADMIN1_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "universityAdmin"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "student1" "${CA_STUDENT1_SECRET:-$(generate_dev_secret)}" "student"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "sup1" "${CA_SUP1_SECRET:-$(generate_dev_secret)}" "supervisor"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "researcher1" "${CA_RESEARCHER1_SECRET:-$(generate_dev_secret)}" "researcher"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "university1" "${CA_UNIVERSITY1_SECRET:-$(generate_dev_secret)}" "university"
+enroll_user "org1.example.com" "ca-org1" "7054" "org1" "universityAdmin1" "${CA_UNIVERSITY_ADMIN1_SECRET:-$(generate_dev_secret)}" "universityAdmin"
 
 echo "[4/4] Enrolling Org2 (University B) identities..."
-enroll_user "org2.example.com" "ca-org2" "8054" "org2" "sup2" "${CA_SUP2_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "supervisor"
-enroll_user "org2.example.com" "ca-org2" "8054" "org2" "university2" "${CA_UNIVERSITY2_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "university"
-enroll_user "org2.example.com" "ca-org2" "8054" "org2" "universityAdmin2" "${CA_UNIVERSITY_ADMIN2_SECRET:-CHANGE_ME_LOCAL_DEV_SECRET}" "universityAdmin"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "sup2" "${CA_SUP2_SECRET:-$(generate_dev_secret)}" "supervisor"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "university2" "${CA_UNIVERSITY2_SECRET:-$(generate_dev_secret)}" "university"
+enroll_user "org2.example.com" "ca-org2" "8054" "org2" "universityAdmin2" "${CA_UNIVERSITY_ADMIN2_SECRET:-$(generate_dev_secret)}" "universityAdmin"
 
 echo "Network and identities ready on channel '${CHANNEL_NAME}'."

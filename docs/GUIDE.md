@@ -118,7 +118,7 @@ Never hardcode secrets or environment-specific paths in code or commit `.env` fi
    ORG1_PEER_ENDPOINT=localhost:7051
    ORG2_PEER_ENDPOINT=localhost:9051
    ```
-3. Optional local CA test secrets (`CA_STUDENT1_SECRET`, `CA_SUP1_SECRET`, `CA_SUP2_SECRET`, `CA_RESEARCHER1_SECRET`) can also be set in `.env` before running `setup-network.sh`.
+3. Optional local CA enrollment secret overrides (`CA_STUDENT1_SECRET`, `CA_SUP1_SECRET`, `CA_SUP2_SECRET`, `CA_RESEARCHER1_SECRET`) can also be set in `.env` before running `setup-network.sh`; if omitted, ephemeral random secrets are generated automatically during enrollment.
 
 ---
 

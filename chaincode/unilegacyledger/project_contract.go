@@ -23,7 +23,7 @@ type ProjectContract struct {
 	contractapi.Contract
 }
 
-// Project represents the minimal on-chain record for academic projects.
+// Project represents the core on-chain academic project record.
 type Project struct {
 	ProjectID         string   `json:"projectId"`
 	StudentID         string   `json:"studentId"`
