@@ -595,6 +595,24 @@ Table~\ref{tab:ai-benchmark} summarizes the reported agent contributions. Gemini
   \end{tabularx}
 \end{table}
 
+\subsubsection{Post-Audit Corrections, Fixes, and Audit Benefits}
+Synthesizing the findings across Gemini 4 Hydrogen, GPT-6 Astra, and Claude Sonnet 5.5 identified concrete follow-up fixes in the current codebase alongside clear engineering gains from multi-agent auditing.
+
+\textbf{Potential Corrections and Fixes Identified:}
+\begin{itemize}
+  \item \textbf{Chaincode Event \& UI Parity:} \texttt{ProjectContract} emits \texttt{ProjectRegistered} and \texttt{ProjectReviewed} events, whereas revisions, provenance links, retractions, \texttt{ContributionContract}, \texttt{CredentialContract}, and \texttt{GovernanceContract} do not emit Fabric events, and the five-workspace UI (\texttt{application/public/app.js}) does not yet subscribe to \texttt{GET /events}.
+  \item \textbf{Contract Validation \& List Queries:} \texttt{GovernanceContract.Propose} accepts an empty \texttt{id}; \texttt{CredentialContract.RevokeCredential} does not re-check active consortium membership (\texttt{member(ctx, a.MSPID)}); \texttt{RegisterContribution} does not verify \texttt{supervisor} against the project; and contributions, credentials, and proposals lack \texttt{GetAll*} range queries for UI tables.
+  \item \textbf{API Conflict Mapping \& Runtime Tooling:} \texttt{mapFabricErrorToStatus} (\texttt{app.js}) maps \texttt{expected 'Pending'} to HTTP \texttt{409}, while newer state-conflict errors (\texttt{invalid repeated revocation}, \texttt{invalid review/endorsement transition}) fall back to \texttt{400}. \texttt{consortium\_scenarios.ts} also depends on Bun rather than standard Node.js, and the remaining 21.2\% uncovered Go statements correspond mainly to \texttt{main.go} and ledger-stub error branches.
+  \item \textbf{Production Hardening:} Replacing \texttt{x-actor-id} with OIDC/mTLS, enabling CouchDB rich queries and Fabric Private Data Collections, moving \texttt{offchain-repo/} to S3/IPFS, and running Hyperledger Caliper load tests remain required before production rollout.
+\end{itemize}
+
+\textbf{How the Multi-Model Audit Benefited the Project:}
+\begin{itemize}
+  \item \textbf{Eliminated Single-Model Blind Spots:} Each agent surfaced distinct defects---Windows Git Bash \texttt{DOCKER\_SOCK} path mangling and path-traversal/CSP hardening (Gemini), Chromium's HTML5 \texttt{/v} pattern \texttt{SyntaxError} and mobile/a11y layout issues (Claude), and independent Linux cross-verification of all four contracts (GPT-6 Astra).
+  \item \textbf{Cross-Platform Reproducibility:} Confirmed 100\% passing tests (\texttt{go vet} clean, 10/10 Go suites at 78.8\% coverage, 4/4 Node tests, \texttt{T1--T8} 8/8, consortium 5/5) across both Windows Docker Desktop and Linux x64.
+  \item \textbf{Prioritized Remediation Roadmap:} Converted ad-hoc observations into a concrete, evidence-backed backlog for post-course hardening.
+\end{itemize}
+
 \subsection{Limitations}
 \begin{enumerate}
   \item \textbf{Development Identity Header:} The REST API uses \texttt{x-actor-id} for multi-role demo switching; production deployment requires university SSO (OIDC/SAML) or mutual TLS bound to hardware-protected Fabric wallet keys.
